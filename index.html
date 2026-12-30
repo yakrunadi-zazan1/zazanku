@@ -885,7 +885,7 @@
             <label class="toggle-lbl"><input type="checkbox" id="chkOB" checked /> OB</label>
             <label class="toggle-lbl"><input type="checkbox" id="chkBOS" checked /> BOS</label>
             <label class="toggle-lbl"><input type="checkbox" id="chkLevels" checked /> Entry/SL/TP</label>
-            <label class="toggle-lbl"><input type="checkbox" id="chkSMA" checked /> SMA 21/34/55/200</label>
+            <label class="toggle-lbl"><input type="checkbox" id="chkSMA" /> SMA 21/34/55/200</label>
             <label class="toggle-lbl"><input type="checkbox" id="chkFibFans" /> FibFans</label>
             <label class="toggle-lbl"><input type="checkbox" id="chkPD" /> Prem/Disc</label>
             <label class="toggle-lbl"><input type="checkbox" id="chkVM" checked /> VM+/-</label>
@@ -981,7 +981,7 @@
             <div class="panel-header" style="border-bottom:1px solid var(--border);">
               <div>
                 <div class="panel-title">Backtest Historis (Tanpa Lookahead)</div>
-                <div class="panel-sub" id="btSub">Uji sinyal BOS (Body) + FVG Fresh pada candle TF terpilih</div>
+                <div class="panel-sub" id="btSub">Uji aturan video: BOS body 15m + konfirmasi 5m, TP bertingkat di body (HTF 1D/4H/1H)</div>
               </div>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <select id="btSlMode" class="select" style="width:auto;padding:4px 8px;font-size:11px;" aria-label="Mode SL Backtest">
@@ -1450,9 +1450,10 @@
         if (d1.bias === 'BULLISH' || (d1.bias === 'RANGE' && h4.bias === 'BULLISH')) htfBias = 'BULLISH';
         else if (d1.bias === 'BEARISH' || (d1.bias === 'RANGE' && h4.bias === 'BEARISH')) htfBias = 'BEARISH';
 
-        // LTF Trigger: 15m/1H body BOS + fresh FVG in 1H, 15m, OR 5m
-        const bullConfirm = (h1.bos === 'BULL_BOS' || m15.bos === 'BULL_BOS') && (h1.freshBullFVG > 0 || m15.freshBullFVG > 0 || m5.freshBullFVG > 0);
-        const bearConfirm = (h1.bos === 'BEAR_BOS' || m15.bos === 'BEAR_BOS') && (h1.freshBearFVG > 0 || m15.freshBearFVG > 0 || m5.freshBearFVG > 0);
+        // LTF Trigger (sesuai video): BOS BODY close di 15m DAN dikonfirmasi 5m (searah),
+        // dengan FVG fresh di 15m atau 5m. Struktur 1H/4H hanya dipakai sebagai konteks/WATCH.
+        const bullConfirm = m15.bos === 'BULL_BOS' && m5.bos === 'BULL_BOS' && (m15.freshBullFVG > 0 || m5.freshBullFVG > 0);
+        const bearConfirm = m15.bos === 'BEAR_BOS' && m5.bos === 'BEAR_BOS' && (m15.freshBearFVG > 0 || m5.freshBearFVG > 0);
 
         let signal = 'WAIT';
         let context = 'NEUTRAL';
@@ -1488,7 +1489,7 @@
         let entry = null, sl = null, tp1 = null, tp2 = null, rr1 = null, rr2 = null, rr = 0;
 
         if (signal === 'BUY' || signal === 'WATCH_BUY') {
-          const bosTF = (m15.bos === 'BULL_BOS' && m15.bosIdx >= 0) ? m15 : ((h1.bos === 'BULL_BOS' && h1.bosIdx >= 0) ? h1 : null);
+          const bosTF = (m5.bos === 'BULL_BOS' && m5.bosIdx >= 0) ? m5 : ((m15.bos === 'BULL_BOS' && m15.bosIdx >= 0) ? m15 : ((h1.bos === 'BULL_BOS' && h1.bosIdx >= 0) ? h1 : null));
           entry = bosTF ? bosTF.candles[bosTF.bosIdx].c : price;
           const slMode = (DOM.btSlMode && DOM.btSlMode.value) || 'tight';
           if (slMode === 'tight' && refTF.candles.length >= 8) {
@@ -1499,19 +1500,17 @@
             sl = refTF.swingLowWick;
           }
           const risk = entry - sl;
+          // SL harus di bawah entry; jika tidak, setup tidak valid -> turunkan ke WATCH
+          if (!(risk > 0)) { signal = 'WATCH_BUY'; context = htfBias === 'BULLISH' ? 'PRO-TREND' : 'PULLBACK'; sl = null; }
           if (risk > 0) {
-            if (h1.swingHighBody && h1.swingHighBody > entry) {
-              tp1 = h1.swingHighBody;
-              rr1 = (tp1 - entry) / risk;
-            }
-            if (h4.swingHighBody && h4.swingHighBody > (tp1 || entry)) {
-              tp2 = h4.swingHighBody;
-              rr2 = (tp2 - entry) / risk;
-            }
+            const near = [m15.swingHighBody, h1.swingHighBody].filter(v => v && v > entry).sort((a, b) => a - b);
+            if (near.length) { tp1 = near[0]; rr1 = (tp1 - entry) / risk; }
+            const far = [h4.swingHighBody, d1.swingHighBody].filter(v => v && v > (tp1 || entry)).sort((a, b) => a - b);
+            if (far.length) { tp2 = far[0]; rr2 = (tp2 - entry) / risk; }
             rr = rr2 ?? rr1 ?? 0;
           }
         } else if (signal === 'SELL' || signal === 'WATCH_SELL') {
-          const bosTF = (m15.bos === 'BEAR_BOS' && m15.bosIdx >= 0) ? m15 : ((h1.bos === 'BEAR_BOS' && h1.bosIdx >= 0) ? h1 : null);
+          const bosTF = (m5.bos === 'BEAR_BOS' && m5.bosIdx >= 0) ? m5 : ((m15.bos === 'BEAR_BOS' && m15.bosIdx >= 0) ? m15 : ((h1.bos === 'BEAR_BOS' && h1.bosIdx >= 0) ? h1 : null));
           entry = bosTF ? bosTF.candles[bosTF.bosIdx].c : price;
           const slMode = (DOM.btSlMode && DOM.btSlMode.value) || 'tight';
           if (slMode === 'tight' && refTF.candles.length >= 8) {
@@ -1522,15 +1521,13 @@
             sl = refTF.swingHighWick;
           }
           const risk = sl - entry;
+          // SL harus di atas entry; jika tidak, setup tidak valid -> turunkan ke WATCH
+          if (!(risk > 0)) { signal = 'WATCH_SELL'; context = htfBias === 'BEARISH' ? 'PRO-TREND' : 'PULLBACK'; sl = null; }
           if (risk > 0) {
-            if (h1.swingLowBody && h1.swingLowBody < entry) {
-              tp1 = h1.swingLowBody;
-              rr1 = (entry - tp1) / risk;
-            }
-            if (h4.swingLowBody && h4.swingLowBody < (tp1 || entry)) {
-              tp2 = h4.swingLowBody;
-              rr2 = (entry - tp2) / risk;
-            }
+            const near = [m15.swingLowBody, h1.swingLowBody].filter(v => v && v < entry).sort((a, b) => b - a);
+            if (near.length) { tp1 = near[0]; rr1 = (entry - tp1) / risk; }
+            const far = [h4.swingLowBody, d1.swingLowBody].filter(v => v && v < (tp1 || entry)).sort((a, b) => b - a);
+            if (far.length) { tp2 = far[0]; rr2 = (entry - tp2) / risk; }
             rr = rr2 ?? rr1 ?? 0;
           }
         }
@@ -1539,7 +1536,7 @@
         let narrative = '';
         if (signal === 'BUY' || signal === 'SELL') {
           const dir = signal === 'BUY' ? 'BULLISH (Long)' : 'BEARISH (Short)';
-          narrative = `Setup ${dir} ${context === 'PRO-TREND' ? 'searah tren utama HTF' : 'berupa pullback (counter-trend)'}. Struktur LTF telah ditembus dengan BODY close disertai FVG fresh yang belum termitigasi. Tempatkan SL di luar seluruh struktur dan targetkan TP pada BODY struktur sebelumnya (bukan wick).`;
+          narrative = `Setup ${dir} ${context === 'PRO-TREND' ? 'searah tren utama HTF' : 'berupa pullback (counter-trend)'}. BOS body close terkonfirmasi di 15m dan 5m disertai FVG fresh. Tempatkan SL di luar seluruh struktur. TP bertingkat pada BODY: TP1 = body terdekat (15m/1H), TP2 = body HTF (4H/1D). R:R bersifat variabel, bukan tetap.`;
         } else if (signal.startsWith('WATCH')) {
           narrative = `Terdeteksi penembusan struktur awal (${signal === 'WATCH_BUY' ? 'naik' : 'turun'}), tetapi belum memenuhi seluruh syarat FVG fresh di 1H/15m. Tunggu konfirmasi body close + FVG baru sebelum entry.`;
         } else {
@@ -1548,11 +1545,11 @@
 
         const checklist = [
           { ok: htfBias !== 'RANGE', text: `Konteks HTF jelas (${htfBias})` },
-          { ok: h1.bos !== 'NONE' || m15.bos !== 'NONE', text: `BOS dengan body close di 1H/15m` },
+          { ok: h1.bos !== 'NONE' || m15.bos !== 'NONE', text: `BOS body close konfirmasi 15m + 5m` },
           { ok: freshCount > 0, text: `FVG fresh belum termitigasi (${freshCount} zona)` },
           { ok: Boolean(h4.ob || h1.ob), text: `Order Block 4H/1H teridentifikasi` },
           { ok: context === 'PRO-TREND', text: `Searah order flow HTF (${context})` },
-          { ok: rr >= 1.0, text: `Variable R:R logis (${rr.toFixed(2)}R di Body)` }
+          { ok: tp1 != null, text: `Target body tersedia (TP1 ${rr1 != null ? rr1.toFixed(2) : '—'}R, final ${rr.toFixed(2)}R)` }
         ];
 
         return {
@@ -2438,6 +2435,19 @@
         }
       }
 
+      const TF_MS = { '5m': 300000, '15m': 900000, '1H': 3600000, '4H': 14400000, '1D': 86400000 };
+
+      function fetchTFCandles(source, token, tf, limit) {
+        if (source === 'okx') return fetchOKXCandles(token.symbol, tf, limit);
+        const pair = token.rawPair || token.symbol.replace('-', '_');
+        const gateTf = tf.toLowerCase();
+        return source === 'gate_futures'
+          ? fetchGateFuturesCandles(pair, gateTf, limit)
+          : fetchGateCandles(pair, gateTf, limit);
+      }
+
+      // Backtest multi-TF tanpa lookahead, memakai aturan yang SAMA dengan evaluasi live (buildTokenEvaluation).
+      // Trigger per candle 5m; 15m/1H/4H/1D hanya dipakai setelah candle mereka tertutup.
       async function runBacktestOnSelected() {
         const token = state.allTokens.find(t => t.symbol === state.selectedSymbol);
         if (!token) {
@@ -2445,109 +2455,141 @@
           DOM.btBody.innerHTML = `<tr><td colspan="7" style="color:var(--amber);text-align:center;">Pilih salah satu token dari tabel kiri terlebih dahulu (pastikan Scan 50 Token sudah selesai).</td></tr>`;
           return;
         }
-        const tf = state.selectedTF;
         const source = DOM.exchangeSelect.value;
         DOM.btnRunBacktest.disabled = true;
         const depth = btLimit();
-        DOM.btSub.textContent = `Mengambil ${depth} candle historis ${token.symbol.replace('-', '/')} (${tf})...`;
-        DOM.btBody.innerHTML = `<tr><td colspan="7" style="color:var(--text-muted);text-align:center;">Memuat data historis...</td></tr>`;
+        const counts = {
+          '5m': depth,
+          '15m': Math.ceil(depth / 3) + 60,
+          '1H': Math.ceil(depth / 12) + 60,
+          '4H': Math.ceil(depth / 48) + 60,
+          '1D': Math.ceil(depth / 288) + 60
+        };
+        DOM.btSub.textContent = `Mengambil candle historis 5m/15m/1H/4H/1D ${token.symbol.replace('-', '/')}...`;
+        DOM.btBody.innerHTML = `<tr><td colspan="7" style="color:var(--text-muted);text-align:center;">Memuat data historis multi-timeframe...</td></tr>`;
 
-        let candles = [];
+        const series = {};
         try {
-          if (source === 'okx') {
-            candles = await fetchOKXCandles(token.symbol, tf, depth);
-          } else if (source === 'gate_futures') {
-            const pair = token.rawPair || token.symbol.replace('-', '_');
-            const gateTf = tf.toLowerCase();
-            candles = await fetchGateFuturesCandles(pair, gateTf, depth);
-          } else {
-            const pair = token.rawPair || token.symbol.replace('-', '_');
-            const gateTf = tf.toLowerCase();
-            candles = await fetchGateCandles(pair, gateTf, depth);
-          }
+          const keys = Object.keys(counts);
+          const res = await Promise.all(keys.map(k => fetchTFCandles(source, token, k, counts[k])));
+          keys.forEach((k, idx) => { series[k] = res[idx] || []; });
         } catch (err) {
-          candles = token.mtf[tf]?.candles || [];
-        } finally {
+          DOM.btBody.innerHTML = `<tr><td colspan="7" style="color:var(--amber);text-align:center;">Gagal mengambil data historis: ${err.message || 'error jaringan'}</td></tr>`;
           DOM.btnRunBacktest.disabled = false;
+          return;
         }
+        DOM.btnRunBacktest.disabled = false;
 
-        if (candles.length < 32) {
-          DOM.btBody.innerHTML = `<tr><td colspan="7" style="color:var(--text-dim);text-align:center;">Data candle ${tf} tidak cukup untuk backtest.</td></tr>`;
+        const b5 = series['5m'];
+        if (b5.length < 80 || series['15m'].length < 30 || series['1H'].length < 30 || series['4H'].length < 10 || series['1D'].length < 5) {
+          DOM.btBody.innerHTML = `<tr><td colspan="7" style="color:var(--text-dim);text-align:center;">Data historis multi-TF tidak cukup untuk backtest (coba tambah jumlah candle di pengaturan).</td></tr>`;
           return;
         }
 
-        const trades = [];
-        const slMode = (DOM.btSlMode && DOM.btSlMode.value) || 'tight';
+        // Analisis HTF hanya diperbarui saat candle HTF baru sudah tertutup (tidak ada lookahead)
+        const ptr = {}, cache = {};
+        ['15m', '1H', '4H', '1D'].forEach(k => { ptr[k] = -1; cache[k] = null; });
+        function anaHTF(tf, closeT) {
+          const arr = series[tf];
+          let p = ptr[tf];
+          while (p + 1 < arr.length && arr[p + 1].t + TF_MS[tf] <= closeT) p++;
+          ptr[tf] = p;
+          if (p < 0) return null;
+          if (cache[tf] && cache[tf].p === p) return cache[tf].ana;
+          const ana = analyzeTimeframe(arr.slice(Math.max(0, p - 69), p + 1), tf);
+          cache[tf] = { p, ana };
+          return ana;
+        }
+
         const minRR = Math.max(0.05, Number(state.settings.btMinRR) || 0.5);
+        const slMode = (DOM.btSlMode && DOM.btSlMode.value) || 'tight';
         const feeR = feePct();
+        const trades = [];
         let cooldownUntil = 0;
 
-        for (let i = 26; i < candles.length - 1; i++) {
+        for (let i = 60; i < b5.length - 1; i++) {
           if (i < cooldownUntil) continue;
-          const slice = candles.slice(0, i + 1);
-          const ana = analyzeTimeframe(slice, tf);
-          const isBull = ana.bos === 'BULL_BOS' && ana.freshBullFVG > 0;
-          const isBear = ana.bos === 'BEAR_BOS' && ana.freshBearFVG > 0;
-          if (!isBull && !isBear) continue;
+          const bar = b5[i];
+          const closeT = bar.t + TF_MS['5m'];
+          const mtf = {
+            '1D': anaHTF('1D', closeT),
+            '4H': anaHTF('4H', closeT),
+            '1H': anaHTF('1H', closeT),
+            '15m': anaHTF('15m', closeT),
+            '5m': analyzeTimeframe(b5.slice(i - 69, i + 1), '5m')
+          };
+          if (Object.values(mtf).some(v => !v)) continue;
+          // Sinyal hanya dihitung pada candle 5m yang baru menembus struktur (BOS di bar terakhir)
+          if (mtf['5m'].bos === 'NONE' || mtf['5m'].bosIdx !== mtf['5m'].candles.length - 1) continue;
 
-          const dir = isBull ? 'BUY' : 'SELL';
-          const entry = candles[i].c;
+          const ev = buildTokenEvaluation({ symbol: token.symbol, price: bar.c }, mtf);
+          if (ev.signal !== 'BUY' && ev.signal !== 'SELL') continue;
+          if (ev.entry == null || ev.sl == null || ev.tp1 == null) continue;
 
-          // SL mengikuti #btSlMode persis seperti evaluasi live (OB / 8 candle vs swing)
-          let sl = null;
-          if (slMode === 'tight' && i >= 7) {
-            const rec = candles.slice(i - 7, i + 1);
-            const recLow = Math.min(...rec.map(c => c.l));
-            const recHigh = Math.max(...rec.map(c => c.h));
-            sl = isBull
-              ? ((ana.ob && ana.ob.type === 'BULL' && ana.ob.bottom < entry) ? Math.min(ana.ob.bottom, recLow) : recLow)
-              : ((ana.ob && ana.ob.type === 'BEAR' && ana.ob.top > entry) ? Math.max(ana.ob.top, recHigh) : recHigh);
-          } else {
-            sl = isBull ? ana.swingLowWick : ana.swingHighWick;
-          }
-          if (sl === null || !isFinite(sl)) continue;
-          const risk = isBull ? (entry - sl) : (sl - entry);
-          if (risk <= 0) continue;
+          const isBull = ev.signal === 'BUY';
+          const entry = ev.entry, sl = ev.sl, tp1 = ev.tp1, tp2 = ev.tp2;
+          const risk = Math.abs(entry - sl);
+          if (!(risk > 0)) continue;
+          const rr1 = Math.abs(tp1 - entry) / risk;
+          const rr2 = tp2 != null ? Math.abs(tp2 - entry) / risk : null;
+          const rrFinal = rr2 ?? rr1;
+          if (rrFinal < minRR) continue;
 
-          // Target previous body (fallback to 1.0R structural swing if immediate body already passed)
-          let tp = isBull ? ana.swingHighBody : ana.swingLowBody;
-          if (!tp || (isBull && tp <= entry) || (!isBull && tp >= entry)) continue;
-          const rr = (isBull ? (tp - entry) : (entry - tp)) / risk;
-          if (rr < minRR) continue;
-
-          let outcome = 'OPEN', rRes = 0, exitIdx = candles.length - 1;
-          for (let j = i + 1; j < candles.length; j++) {
-            const c = candles[j];
-            if (isBull) {
-              if (c.l <= sl) { outcome = 'LOSS'; rRes = -1; exitIdx = j; break; }
-              if (c.h >= tp) { outcome = 'WIN'; rRes = rr; exitIdx = j; break; }
-            } else {
-              if (c.h >= sl) { outcome = 'LOSS'; rRes = -1; exitIdx = j; break; }
-              if (c.l <= tp) { outcome = 'WIN'; rRes = rr; exitIdx = j; break; }
+          // Manajemen posisi (asumsi): 50% keluar di TP1 dan 50% di TP2. Jika TP2 tidak ada, 100% di TP1.
+          // Setelah TP1, SL sisa 50% tetap di level awal (tanpa break-even). SL diprioritaskan jika terkena di candle yang sama.
+          const w1 = tp2 != null ? 0.5 : 1;
+          const w2 = tp2 != null ? 0.5 : 0;
+          let hit1 = false, rTotal = 0, outcome = 'OPEN', exitIdx = b5.length - 1;
+          for (let j = i + 1; j < b5.length; j++) {
+            const c = b5[j];
+            const slHit = isBull ? c.l <= sl : c.h >= sl;
+            if (!hit1) {
+              if (slHit) { rTotal = -1; outcome = 'LOSS'; exitIdx = j; break; }
+              if (isBull ? c.h >= tp1 : c.l <= tp1) {
+                hit1 = true;
+                rTotal += w1 * rr1;
+                if (tp2 == null) { outcome = 'WIN'; exitIdx = j; break; }
+              }
+            }
+            if (hit1) {
+              if (slHit) {
+                rTotal -= w2;
+                outcome = rTotal > 0 ? 'WIN' : 'LOSS';
+                exitIdx = j; break;
+              }
+              if (isBull ? c.h >= tp2 : c.l <= tp2) {
+                rTotal += w2 * rr2;
+                outcome = 'WIN'; exitIdx = j; break;
+              }
             }
           }
-          // Fee dikurangkan dari hasil R (menang maupun kalah) agar Net Result realistis
-          if (outcome === 'WIN') rRes = Math.max(0, rRes - feeR);
-          else if (outcome === 'LOSS') rRes = rRes - feeR;
-          trades.push({ num: trades.length + 1, dir, entry, sl, tp, rr, outcome, rRes, entryIdx: i, exitIdx, fee: feeR });
+          // OPEN: tampilkan R yang sudah terkunci (mis. TP1 tercapai) tanpa dihitung ke statistik tertutup
+          const rRes = rTotal - feeR;
+          trades.push({
+            num: trades.length + 1, dir: ev.signal, context: ev.context,
+            entry, sl, tp1, tp2, tp: tp2 ?? tp1, rr: rrFinal,
+            outcome, rRes, entryIdx: i, exitIdx, fee: feeR
+          });
           cooldownUntil = exitIdx + 1;
         }
 
-        // Save backtest replay state so user can scrub forward/backward
-        state.btReplay = { candles, trades, token, tf, cursor: candles.length };
+        // Simpan state replay (TF 5m = candle trigger)
+        state.btReplay = { candles: b5, trades, token, tf: '5m', cursor: b5.length };
         DOM.btReplayBar.style.display = 'flex';
         DOM.btSlider.min = 30;
-        DOM.btSlider.max = candles.length;
-        DOM.btSlider.value = candles.length;
-        renderBacktestReplay(candles.length);
+        DOM.btSlider.max = b5.length;
+        DOM.btSlider.value = b5.length;
+        renderBacktestReplay(b5.length);
 
         const closed = trades.filter(t => t.outcome !== 'OPEN');
         const wins = closed.filter(t => t.outcome === 'WIN').length;
         const losses = closed.filter(t => t.outcome === 'LOSS').length;
         const winRate = closed.length ? Math.round((wins / closed.length) * 100) : 0;
         const netR = closed.reduce((s, t) => s + t.rRes, 0);
+        const proCnt = trades.filter(t => t.context === 'PRO-TREND').length;
+        const pbCnt = trades.length - proCnt;
 
-        DOM.btSub.textContent = `${token.symbol.replace('-', '/')} · TF ${tf} · ${candles.length} candle · SL ${slMode === 'tight' ? 'Ketat' : 'Lebar'} · fee ${feeR.toFixed(2)}R · min ${minRR.toFixed(2)}R`;
+        DOM.btSub.textContent = `${token.symbol.replace('-', '/')} · Trigger 5m (BOS body 15m + konfirmasi 5m) · HTF 1D/4H/1H · ${b5.length} candle 5m · PRO-TREND ${proCnt} / PULLBACK ${pbCnt} · SL ${slMode === 'tight' ? 'Ketat' : 'Lebar'} · fee ${feeR.toFixed(2)}R · min ${minRR.toFixed(2)}R`;
         DOM.btTotal.textContent = trades.length;
         DOM.btWinRate.textContent = closed.length ? `${winRate}%` : '—';
         DOM.btWL.textContent = `${wins}W / ${losses}L`;
@@ -2555,22 +2597,22 @@
         DOM.btNetR.className = 'val ' + (netR >= 0 ? 'pos' : 'neg');
 
         if (!trades.length) {
-          DOM.btBody.innerHTML = `<tr><td colspan="7" style="color:var(--text-dim);text-align:center;">Tidak ada setup BOS + FVG Fresh pada ${candles.length} candle ${tf} terakhir.</td></tr>`;
+          DOM.btBody.innerHTML = `<tr><td colspan="7" style="color:var(--text-dim);text-align:center;">Tidak ada setup BOS body close 15m + konfirmasi 5m pada ${b5.length} candle 5m terakhir.</td></tr>`;
           return;
         }
+
         DOM.btBody.innerHTML = trades.map(t => {
           const dirBadge = t.dir === 'BUY' ? '<span class="badge badge-green">BUY</span>' : '<span class="badge badge-red">SELL</span>';
-          const outBadge = t.outcome === 'WIN'
-            ? `<span class="badge badge-green">WIN +${t.rRes.toFixed(2)}R</span>`
-            : t.outcome === 'LOSS'
-              ? `<span class="badge badge-red">LOSS -${(1 + (t.fee || 0)).toFixed(2)}R</span>`
-              : '<span class="badge badge-muted">OPEN</span>';
+          const outBadge = t.outcome === 'OPEN'
+            ? `<span class="badge badge-muted">OPEN${t.rRes !== 0 ? ` (${t.rRes >= 0 ? '+' : ''}${t.rRes.toFixed(2)}R terkunci)` : ''}</span>`
+            : `<span class="badge ${t.rRes >= 0 ? 'badge-green' : 'badge-red'}">${t.outcome} ${t.rRes >= 0 ? '+' : ''}${t.rRes.toFixed(2)}R</span>`;
+          const tpTxt = t.tp2 != null ? `${fmtPrice(t.tp1)} / ${fmtPrice(t.tp2)}` : fmtPrice(t.tp1);
           return `<tr class="bt-trade-row" data-exit="${t.exitIdx}" style="cursor:pointer;" title="Klik untuk lompat ke trade ini di grafik">
             <td class="mono">${t.num}</td>
             <td>${dirBadge}</td>
             <td class="mono">${fmtPrice(t.entry)}</td>
             <td class="mono">${fmtPrice(t.sl)}</td>
-            <td class="mono">${fmtPrice(t.tp)}</td>
+            <td class="mono">${tpTxt}</td>
             <td class="mono">${t.rr.toFixed(2)}R</td>
             <td>${outBadge}</td>
           </tr>`;
@@ -2578,7 +2620,7 @@
 
         DOM.btBody.querySelectorAll('.bt-trade-row').forEach(tr => {
           tr.addEventListener('click', () => {
-            const ex = Math.min(candles.length, Number(tr.dataset.exit) + 5);
+            const ex = Math.min(b5.length, Number(tr.dataset.exit) + 5);
             DOM.btSlider.value = ex;
             renderBacktestReplay(ex);
           });
@@ -2861,5 +2903,5 @@
       })();
     })();
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a71f013c8994ef6e',t:'MTc5ODYxMjMyMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a71f013c8994ef6e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a71f49dadc58fe1d',t:'MTc5ODYxNTI5NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a71f49dadc58fe1d',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
