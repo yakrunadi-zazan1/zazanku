@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZAZAN mugi Halal — Multi-TF MA21/34 Wick Rejection Screener</title>
+  <title>ZAZAN mugi Halal — Multi-TF Smart Money Screener</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -719,7 +719,7 @@
         <div class="brand-logo">Z</div>
         <div>
           <h1>ZAZAN mugi Halal</h1>
-          <p>Multi-TF Screener · MA21/MA34 · Wick Rejection Pullback · SL/TP Berbasis R</p>
+          <p>Multi-TF Screener · BOS (Body Close) · FVG · Order Block · TP at Body</p>
         </div>
       </div>
       <div class="actions">
@@ -775,17 +775,17 @@
       <div class="kpi-card">
         <div class="kpi-label">Setup Valid (Buy)</div>
         <div class="kpi-val pos" id="kpiBuy">0</div>
-        <div class="kpi-sub">MA21&gt;MA34 · Low tembus MA21, bodi di atas MA21</div>
+        <div class="kpi-sub">BOS Body + FVG Fresh Bullish</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Setup Valid (Sell)</div>
         <div class="kpi-val neg" id="kpiSell">0</div>
-        <div class="kpi-sub">MA21&lt;MA34 · High tembus MA21, bodi di bawah MA21</div>
+        <div class="kpi-sub">BOS Body + FVG Fresh Bearish</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Pro-Trend / Pullback</div>
         <div class="kpi-val" id="kpiContext" style="color:#7bb0ff;">0 / 0</div>
-        <div class="kpi-sub">Searah bias MA HTF vs berlawanan</div>
+        <div class="kpi-sub">Selaras HTF vs Koreksi</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Avg Skor Strategi</div>
@@ -825,15 +825,16 @@
           <option value="VALID">Hanya Setup Valid</option>
           <option value="BUY">BUY (Bullish)</option>
           <option value="SELL">SELL (Bearish)</option>
-          <option value="WATCH">WATCH / Trigger Baru Lewat</option>
+          <option value="WATCH">WATCH / Wait Confirmation</option>
+          <option value="HIGH_QUALITY">Setup Berkualitas Tinggi (PRO-TREND, skor ≥75, R:R ≥1)</option>
         </select>
       </div>
       <div class="field">
         <label for="contextFilter">Konteks HTF</label>
         <select id="contextFilter" class="select">
           <option value="ALL">Semua Konteks</option>
-          <option value="PRO-TREND">Searah Bias HTF MA21/34</option>
-          <option value="PULLBACK">Berlawanan Bias HTF (Pullback)</option>
+          <option value="PRO-TREND">Searah Tren (Pro-Trend)</option>
+          <option value="PULLBACK">Pullback (Counter-Trend)</option>
         </select>
       </div>
       <div class="field">
@@ -878,11 +879,13 @@
       <!-- Right: Chart + Recommendation -->
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">Grafik &amp; Rekomendasi Strategi MA21/34 Multi-TF</div>
+          <div class="panel-title">Grafik &amp; Rekomendasi Strategi Multi-TF</div>
           <div class="toggles">
-            <label class="toggle-lbl"><input type="checkbox" id="chkTrig" checked /> Trigger MA21/34</label>
+            <label class="toggle-lbl"><input type="checkbox" id="chkFVG" checked /> FVG</label>
+            <label class="toggle-lbl"><input type="checkbox" id="chkOB" checked /> OB</label>
+            <label class="toggle-lbl"><input type="checkbox" id="chkBOS" checked /> BOS</label>
             <label class="toggle-lbl"><input type="checkbox" id="chkLevels" checked /> Entry/SL/TP</label>
-            <label class="toggle-lbl"><input type="checkbox" id="chkSMA" checked /> MA 21/34</label>
+            <label class="toggle-lbl"><input type="checkbox" id="chkSMA" checked /> SMA 21/34/55/200</label>
             <label class="toggle-lbl"><input type="checkbox" id="chkFibFans" /> FibFans</label>
             <label class="toggle-lbl"><input type="checkbox" id="chkPD" /> Prem/Disc</label>
             <label class="toggle-lbl"><input type="checkbox" id="chkVM" checked /> VM+/-</label>
@@ -928,10 +931,10 @@
                 <button class="btn btn-sm" id="btnExpandChart" title="Perbesar / perkecil grafik">&#x26F6; Perbesar</button>
               </div>
               <div class="chart-legend">
-                <span class="legend-item"><span class="swatch" style="background:#00bcd4;"></span>MA21</span>
-                <span class="legend-item"><span class="swatch" style="background:#8bc34a;"></span>MA34</span>
-                <span class="legend-item"><span style="color:#00c896;font-weight:800;">▲</span> BUY Trigger</span>
-                <span class="legend-item"><span style="color:#ff4d6a;font-weight:800;">▼</span> SELL Trigger</span>
+                <span class="legend-item"><span class="swatch" style="background:rgba(0,200,150,0.35);border:1px solid #00c896;"></span>FVG Bull</span>
+                <span class="legend-item"><span class="swatch" style="background:rgba(255,77,106,0.35);border:1px solid #ff4d6a;"></span>FVG Bear</span>
+                <span class="legend-item"><span class="swatch" style="background:rgba(59,130,246,0.35);border:1px solid #3b82f6;"></span>Order Block</span>
+                <span class="legend-item"><span class="swatch" style="background:#f5b942;"></span>BOS / TP Body</span>
               </div>
             </div>
             <div class="chart-canvas-wrap">
@@ -949,22 +952,22 @@
 
             <div class="levels-grid">
               <div class="level-box">
-                <div class="lbl">Entry (Close Trigger)</div>
+                <div class="lbl">Entry (LTF Confirm)</div>
                 <div class="val" id="detEntry">—</div>
-                <div class="note">Close candle rejection MA21</div>
+                <div class="note">Saat BOS Body + FVG</div>
               </div>
               <div class="level-box">
                 <div class="lbl">Stop Loss (SL)</div>
                 <div class="val neg" id="detSL">—</div>
-                <div class="note">Di luar kaki candle trigger</div>
+                <div class="note">Di luar seluruh struktur</div>
               </div>
               <div class="level-box">
-                <div class="lbl">TP1 (1R)</div>
+                <div class="lbl">TP1 (Body Terdekat)</div>
                 <div class="val pos" id="detTP1">—</div>
-                <div class="note">1× jarak Entry ke SL</div>
+                <div class="note">Area close institusi</div>
               </div>
               <div class="level-box">
-                <div class="lbl">TP2 (2R)</div>
+                <div class="lbl">TP2 / Variable R:R</div>
                 <div class="val" id="detTP2" style="color:var(--amber);">—</div>
                 <div class="note" id="detRR">R:R: —</div>
               </div>
@@ -978,10 +981,13 @@
             <div class="panel-header" style="border-bottom:1px solid var(--border);">
               <div>
                 <div class="panel-title">Backtest Historis (Tanpa Lookahead)</div>
-                <div class="panel-sub" id="btSub">Uji trigger MA21/34 Wick Rejection pada TF terpilih</div>
+                <div class="panel-sub" id="btSub">Uji sinyal BOS (Body) + FVG Fresh pada candle TF terpilih</div>
               </div>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span class="badge badge-muted">SL Low/High Trigger · TP 2R</span>
+                <select id="btSlMode" class="select" style="width:auto;padding:4px 8px;font-size:11px;" aria-label="Mode SL Backtest">
+                  <option value="tight">SL Ketat (OB / 8 Candle)</option>
+                  <option value="wide">SL Lebar (Swing 30)</option>
+                </select>
                 <button class="btn btn-sm btn-primary" id="btnRunBacktest">&#9654; Jalankan Backtest</button>
               </div>
             </div>
@@ -1006,7 +1012,7 @@
                     <th>Arah</th>
                     <th>Entry</th>
                     <th>SL</th>
-                    <th>TP (2R)</th>
+                    <th>TP (Body)</th>
                     <th>R:R</th>
                     <th>Hasil</th>
                   </tr>
@@ -1028,10 +1034,10 @@
                 <thead>
                   <tr>
                     <th>TF</th>
-                    <th>Bias MA21/34</th>
-                    <th>Trigger (Closed)</th>
-                    <th>MA21</th>
-                    <th>MA34</th>
+                    <th>Order Flow</th>
+                    <th>BOS (Body Close)</th>
+                    <th>FVG Fresh</th>
+                    <th>Order Block</th>
                     <th>Status</th>
                   </tr>
                 </thead>
@@ -1040,27 +1046,25 @@
             </div>
           </div>
         </div>
-    </section>
 
-    <section class="panel" style="margin-top:16px;">
-      <div class="guide-grid">
-        <div class="guide-card">
-          <h4>1. Bias MA 21/34</h4>
-          <p>MA21 di atas MA34 = bias bullish, MA21 di bawah MA34 = bias bearish. Sinyal hanya diambil searah bias timeframe tersebut.</p>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h4>1. BOS Body Close</h4>
+          <p>Struktur pasar hanya divalidasi oleh penutupan <strong>body candle</strong>, bukan sekadar sumbu (wick), sehingga meminimalkan sinyal palsu (false breakout).</p>
         </div>
         <div class="guide-card">
-          <h4>2. Trigger Wick Rejection</h4>
-          <p>BUY: kaki bawah menembus MA21 tetapi bodi tetap di atas MA21. SELL: kaki atas menembus MA21 tetapi bodi tetap di bawah MA21.</p>
+          <h4>2. FVG Fresh &amp; Order Block</h4>
+          <p>Fair Value Gap (3 candle berurutan) yang sudah termitigasi otomatis diabaikan. Hanya FVG yang masih <strong>fresh</strong> yang memperkuat skor vertikalitas dan konfirmasi entry.</p>
         </div>
         <div class="guide-card">
-          <h4>3. SL &amp; TP Berbasis R</h4>
-          <p>Entry di close candle trigger. SL di luar kaki candle trigger, TP1 di 1R dan TP2 di 2R.</p>
+          <h4>3. SL Luar Struktur &amp; TP di Body</h4>
+          <p>Stop Loss ditempatkan di luar seluruh struktur swing terakhir. Take Profit dipasang di <strong>body</strong> area likuiditas dengan rasio Risk-to-Reward variabel sesuai konteks pasar.</p>
         </div>
       </div>
     </section>
 
     <div class="disclaimer">
-      Disclaimer: ZAZAN mugi Halal adalah alat analisis &amp; screening market berbasis strategi MA21/34 Wick Rejection. Bukan nasihat keuangan. Trading kripto memiliki risiko tinggi — selalu lakukan verifikasi mandiri dan kelola risiko Anda.
+      Disclaimer: ZAZAN mugi Halal adalah alat analisis &amp; screening market berbasis price action. Bukan nasihat keuangan. Trading kripto memiliki risiko tinggi — selalu lakukan verifikasi mandiri dan kelola risiko Anda.
     </div>
   </main>
 
@@ -1091,7 +1095,7 @@
             <option value="500">500 candle</option>
             <option value="1000">1000 candle</option>
           </select>
-          <div style="margin-top:4px;font-size:11px;color:var(--text-dim);">Dipakai grafik live, refresh token, dan MA 21/34. Semakin dalam, semakin lambat load.</div>
+          <div style="margin-top:4px;font-size:11px;color:var(--text-dim);">Dipakai grafik live, refresh token, dan SMA 21/34/55/200. Semakin dalam, semakin lambat load.</div>
         </div>
         <div>
           <div style="color:var(--text);font-weight:600;margin-bottom:4px;">Candle Ditampilkan di Grafik</div>
@@ -1105,7 +1109,7 @@
             <option value="500">500 candle</option>
             <option value="2000">Semua candle</option>
           </select>
-          <div style="margin-top:4px;font-size:11px;color:var(--text-dim);">Hanya lebar tampilan yang berubah — data tetap ditarik penuh (MA21/MA34 tetap akurat). Bisa juga scroll untuk zoom &amp; drag untuk geser.</div>
+          <div style="margin-top:4px;font-size:11px;color:var(--text-dim);">Hanya lebar tampilan yang berubah — data tetap ditarik penuh (SMA 200, OB, FVG tetap akurat). Bisa juga scroll untuk zoom &amp; drag untuk geser.</div>
         </div>
         <div>
           <div style="color:var(--text);font-weight:600;margin-bottom:4px;">Biaya / Fee per Trade (R)</div>
@@ -1141,11 +1145,11 @@
         <button class="btn btn-sm" id="btnCloseInfo">&#10005; Tutup</button>
       </div>
       <div style="padding:14px 16px;font-size:12.5px;color:var(--text-muted);display:flex;flex-direction:column;gap:10px;">
-        <div><strong style="color:var(--text);">1. Bias MA21/34 (Multi-TF)</strong><br/>Weapon utama memakai <strong>MA21 vs MA34</strong>: MA21 di atas MA34 = bias bullish, MA21 di bawah MA34 = bias bearish. 1D &amp; 4H menjadi konteks HTF; 1H, 15m, dan 5m dipakai sebagai timeframe trigger berdasarkan candle terakhir yang sudah close.</div>
-        <div><strong style="color:var(--text);">2. Trigger Wick Rejection</strong><br/><strong>BUY:</strong> MA21 &gt; MA34, kaki bawah (<code>Low</code>) menembus MA21, tetapi bodi candle (<code>Open</code> &amp; <code>Close</code>) tetap di atas MA21 dan <code>Close &gt; Open</code>.<br/><strong>SELL:</strong> MA21 &lt; MA34, kaki atas (<code>High</code>) menembus MA21, tetapi bodi candle tetap di bawah MA21 dan <code>Close &lt; Open</code>. Status <em>WATCH</em> = trigger muncul di 1–3 candle closed terakhir tetapi sudah lewat.</div>
-        <div><strong style="color:var(--text);">3. Entry, SL &amp; TP</strong><br/><strong>Entry</strong> berada di close candle trigger. <strong>SL</strong> ditempatkan di luar kaki candle trigger (di bawah <code>Low</code> untuk BUY, di atas <code>High</code> untuk SELL). <strong>TP1</strong> pada 1R dan <strong>TP2</strong> pada 2R dari jarak Entry ke SL.</div>
-        <div><strong style="color:var(--text);">4. Filter Kualitas Tinggi (A+)</strong><br/>Lencana <strong>A+</strong> hanya muncul bila: sinyal trigger valid (BUY/SELL) + <strong>PRO-TREND</strong> terhadap bias HTF MA21/34 + <strong>Skor ≥ 75</strong> + rencana <strong>R:R ≥ 1.0R</strong>.</div>
-        <div><strong style="color:var(--text);">5. Grafik &amp; Backtest</strong><br/>Toggle <em>MA 21/34</em>, <em>Trigger MA21/34</em>, <em>FibFans</em>, <em>Prem/Disc (EQ 0.5)</em>, dan <em>VM+/-</em> tersedia di atas grafik. Klik grafik untuk garis <strong>MANUAL</strong>. Zoom dengan scroll, geser dengan drag, dobel klik untuk kembali ke candle terbaru. Kedalaman historis diatur di <strong>⚙ Pengaturan</strong>. Backtest memakai logika trigger yang sama persis tanpa lookahead.</div>
+        <div><strong style="color:var(--text);">1. Multi-TF Top-Down (1D → 4H → 1H → 15m → 5m)</strong><br/>1D &amp; 4H menentukan bias utama (<em>BULLISH / BEARISH / RANGE</em>). 1H &amp; 15m mencari konfirmasi struktur; 5m menjadi konfirmasi tambahan bila FVG belum muncul di 15m.</div>
+        <div><strong style="color:var(--text);">2. Syarat Entry Valid (BUY / SELL)</strong><br/>Wajib ada <strong>BOS dengan body close</strong> (wick saja tidak valid) + <strong>FVG Fresh</strong> (celah 3 candle belum termitigasi). Status <em>WATCH</em> = baru BOS, <em>WAIT</em> = belum ada BOS.</div>
+        <div><strong style="color:var(--text);">3. Entry, SL &amp; TP Statis</strong><br/><strong>Entry</strong> dikunci di close candle konfirmasi BOS. <strong>SL</strong> bisa dipilih <em>Ketat (OB / 8 Candle)</em> atau <em>Lebar (Swing 30)</em>. <strong>TP1</strong> di body 1H &amp; <strong>TP2</strong> di body 4H dengan <em>Variable R:R</em>.</div>
+        <div><strong style="color:var(--text);">4. Filter Kualitas Tinggi (A+)</strong><br/>Lencana <strong>A+</strong> hanya muncul bila: Sinyal valid (BUY/SELL) + <strong>PRO-TREND</strong> + <strong>Skor ≥ 75</strong> + <strong>R:R ≥ 1.0R</strong>.</div>
+        <div><strong style="color:var(--text);">5. Indikator Pendukung &amp; Backtest</strong><br/>Toggle <em>SMA 21/34/55/200</em>, <em>FibFans</em>, <em>Prem/Disc (EQ 0.5)</em>, dan <em>VM+/-</em> di atas grafik. Klik grafik untuk garis <strong>MANUAL</strong>. Jumlah candle yang <em>ditampilkan</em> bisa diatur di <strong>Tampilkan: Auto/50–500</strong> atau lewat <strong>scroll (zoom)</strong>, <strong>drag (geser)</strong>, dan <strong>dobel klik</strong> untuk kembali ke candle terbaru. Kedalaman data historis diatur di <strong>⚙ Pengaturan</strong> (sampai 1000 candle). Gunakan <strong>▶ Jalankan Backtest</strong> + tombol <strong>Mundur/Maju</strong> untuk verifikasi sebelum entry.</div>
       </div>
     </div>
   </div>
@@ -1162,6 +1166,10 @@
         sortKey: 'score',
         sortDir: 'desc',
         isScanning: false,
+        mode: null,
+        chartPan: 0,
+        manualLinePrice: null,
+        btReplay: null,
         settings: (() => {
           const D = { btCandles: 300, chartCandles: 210, btFee: 0.08, btMinRR: 0.5, liveSec: 15, chartShow: 0 };
           try { return Object.assign(D, JSON.parse(localStorage.getItem('zazan_settings_v1') || '{}')); }
@@ -1217,6 +1225,7 @@
         detTP1: document.getElementById('detTP1'),
         detTP2: document.getElementById('detTP2'),
         detRR: document.getElementById('detRR'),
+        btSlMode: document.getElementById('btSlMode'),
         detChecklist: document.getElementById('detChecklist'),
         mtfBody: document.getElementById('mtfBody'),
         btnRunBacktest: document.getElementById('btnRunBacktest'),
@@ -1233,7 +1242,9 @@
         btCursorLabel: document.getElementById('btCursorLabel'),
         btResetLive: document.getElementById('btResetLive'),
         tfButtons: document.getElementById('tfButtons'),
-        chkTrig: document.getElementById('chkTrig'),
+        chkFVG: document.getElementById('chkFVG'),
+        chkOB: document.getElementById('chkOB'),
+        chkBOS: document.getElementById('chkBOS'),
         chkLevels: document.getElementById('chkLevels'),
         chkSMA: document.getElementById('chkSMA'),
         chkFibFans: document.getElementById('chkFibFans'),
@@ -1288,82 +1299,142 @@
       }
 
       // ============================================================
-      // MA21/34 WICK REJECTION ENGINE
-      // Bias: MA21 > MA34 = bullish, MA21 < MA34 = bearish
-      // BUY : Low < MA21, Open > MA21, Close > MA21, Close > Open
-      // SELL: High > MA21, Open < MA21, Close < MA21, Close < Open
+      // PURE PRICE ACTION ENGINE
       // ============================================================
-      function smaAt(candles, idx, len) {
-        if (!candles || idx < len - 1 || idx >= candles.length) return null;
-        let sum = 0;
-        for (let i = idx - len + 1; i <= idx; i++) sum += candles[i].c;
-        return sum / len;
-      }
-
-      function maStrategyAt(candles, idx) {
-        const empty = {
-          ma21: null, ma34: null, maSpreadPct: 0, bias: 'RANGE', trigger: null,
-          wickCrossBull: false, wickCrossBear: false, bodyAboveMA21: false, bodyBelowMA21: false
-        };
-        if (!candles || idx < 33 || idx >= candles.length) return empty;
-        const c = candles[idx];
-        const ma21 = smaAt(candles, idx, 21);
-        const ma34 = smaAt(candles, idx, 34);
-        if (ma21 == null || ma34 == null) return empty;
-
-        const bullishBias = ma21 > ma34;
-        const bearishBias = ma21 < ma34;
-        const bodyAboveMA21 = c.o > ma21 && c.c > ma21;
-        const bodyBelowMA21 = c.o < ma21 && c.c < ma21;
-        const wickCrossBull = c.l < ma21;
-        const wickCrossBear = c.h > ma21;
-
-        const buyTrigger = bullishBias && wickCrossBull && bodyAboveMA21 && c.c > c.o;
-        const sellTrigger = bearishBias && wickCrossBear && bodyBelowMA21 && c.c < c.o;
-
-        return {
-          ma21, ma34,
-          maSpreadPct: ma34 !== 0 ? ((ma21 - ma34) / ma34) * 100 : 0,
-          bias: bullishBias ? 'BULLISH' : (bearishBias ? 'BEARISH' : 'RANGE'),
-          trigger: buyTrigger ? 'BUY' : (sellTrigger ? 'SELL' : null),
-          wickCrossBull, wickCrossBear, bodyAboveMA21, bodyBelowMA21
-        };
-      }
-
       function analyzeTimeframe(candles, tfName) {
-        // candles: [{t, o, h, l, c, v}] oldest -> newest.
-        // Candle terakhir dari API dianggap masih forming, jadi sinyal live memakai candle closed terakhir (n-2).
-        const empty = {
-          tf: tfName, bias: 'RANGE', ma21: null, ma34: null, maSpreadPct: 0,
-          lastClosedIdx: -1, trigger: null, triggerIdx: -1,
-          lastBuyIdx: -1, lastSellIdx: -1, lastTrigger: null, lastTriggerIdx: -1, lastTriggerAge: null,
-          recentTrigger: null, recentTriggerAge: null, candles: candles || []
-        };
-        if (!candles || candles.length < 35) return empty;
+        // candles: [{t, o, h, l, c, v}] oldest -> newest
+        if (!candles || candles.length < 25) {
+          return {
+            tf: tfName, bias: 'RANGE', bos: 'NONE', bosPrice: null, bosIdx: -1,
+            fvgs: [], freshBullFVG: 0, freshBearFVG: 0, ob: null,
+            verticality: 0, swingHighBody: null, swingLowBody: null,
+            swingHighWick: null, swingLowWick: null, candles: candles || []
+          };
+        }
 
         const n = candles.length;
-        const lastClosedIdx = n - 2;
-        const cur = maStrategyAt(candles, lastClosedIdx);
+        const last = candles[n - 1];
 
-        let lastBuyIdx = -1, lastSellIdx = -1;
-        for (let i = Math.max(33, lastClosedIdx - 39); i <= lastClosedIdx; i++) {
-          const s = maStrategyAt(candles, i);
-          if (s.trigger === 'BUY') lastBuyIdx = i;
-          if (s.trigger === 'SELL') lastSellIdx = i;
+        // 1. Order Flow / Bias (body close progression + midpoint drift)
+        const sliceStart = Math.max(0, n - 24);
+        const firstPart = candles.slice(sliceStart, sliceStart + 8);
+        const lastPart = candles.slice(n - 8);
+        const avg = (arr, fn) => arr.reduce((s, x) => s + fn(x), 0) / arr.length;
+        const bodyMid = c => (c.o + c.c) / 2;
+        const m1 = avg(firstPart, bodyMid);
+        const m2 = avg(lastPart, bodyMid);
+        const driftPct = ((m2 - m1) / m1) * 100;
+
+        let bias = 'RANGE';
+        if (driftPct > 0.35) bias = 'BULLISH';
+        else if (driftPct < -0.35) bias = 'BEARISH';
+
+        // 2. Swing Body Levels (prior structure, excluding last 4 candles)
+        const structEnd = n - 4;
+        const structStart = Math.max(2, n - 30);
+        let swingHighBody = -Infinity, swingLowBody = Infinity;
+        let swingHighWick = -Infinity, swingLowWick = Infinity;
+        let highIdx = structStart, lowIdx = structStart;
+
+        for (let i = structStart; i < structEnd; i++) {
+          const c = candles[i];
+          const bTop = Math.max(c.o, c.c);
+          const bBot = Math.min(c.o, c.c);
+          if (bTop > swingHighBody) { swingHighBody = bTop; highIdx = i; }
+          if (bBot < swingLowBody) { swingLowBody = bBot; lowIdx = i; }
+          if (c.h > swingHighWick) swingHighWick = c.h;
+          if (c.l < swingLowWick) swingLowWick = c.l;
         }
-        const lastTriggerIdx = Math.max(lastBuyIdx, lastSellIdx);
-        const lastTrigger = lastTriggerIdx < 0 ? null : (lastBuyIdx > lastSellIdx ? 'BUY' : 'SELL');
-        const lastTriggerAge = lastTrigger ? (lastClosedIdx - lastTriggerIdx) : null;
-        const recentTrigger = (lastTriggerAge != null && lastTriggerAge >= 1 && lastTriggerAge <= 3) ? lastTrigger : null;
+
+        // 3. BOS STRICTLY BY BODY CLOSE ("Body tells the story, wicks cause damage")
+        let bos = 'NONE', bosPrice = null, bosIdx = -1;
+        for (let i = structEnd; i < n; i++) {
+          const c = candles[i];
+          if (c.c > swingHighBody) {
+            bos = 'BULL_BOS';
+            bosPrice = swingHighBody;
+            bosIdx = i;
+          } else if (c.c < swingLowBody) {
+            bos = 'BEAR_BOS';
+            bosPrice = swingLowBody;
+            bosIdx = i;
+          }
+        }
+        // Wick-only sweep check (invalid BOS)
+        let wickSweep = 'NONE';
+        if (bos === 'NONE') {
+          for (let i = structEnd; i < n; i++) {
+            const c = candles[i];
+            if (c.h > swingHighBody && c.c <= swingHighBody) wickSweep = 'HIGH_WICK';
+            if (c.l < swingLowBody && c.c >= swingLowBody) wickSweep = 'LOW_WICK';
+          }
+        }
+
+        // 4. Fair Value Gaps (FVG) — 3 consecutive candles + check mitigation
+        const fvgs = [];
+        for (let i = Math.max(1, n - 40); i < n - 1; i++) {
+          const c1 = candles[i - 1];
+          const c3 = candles[i + 1];
+          // Bullish FVG: c1.h < c3.l
+          if (c1.h < c3.l) {
+            const top = c3.l, bottom = c1.h;
+            let mitigated = false;
+            for (let j = i + 2; j < n; j++) {
+              if (candles[j].l <= top) { mitigated = true; break; }
+            }
+            if ((top - bottom) / bottom > 0.0008) {
+              fvgs.push({ type: 'BULL', top, bottom, idx: i, mitigated });
+            }
+          }
+          // Bearish FVG: c1.l > c3.h
+          if (c1.l > c3.h) {
+            const top = c1.l, bottom = c3.h;
+            let mitigated = false;
+            for (let j = i + 2; j < n; j++) {
+              if (candles[j].h >= bottom) { mitigated = true; break; }
+            }
+            if ((top - bottom) / top > 0.0008) {
+              fvgs.push({ type: 'BEAR', top, bottom, idx: i, mitigated });
+            }
+          }
+        }
+        const recentFVGs = fvgs.slice(-8);
+        const freshBullFVG = recentFVGs.filter(f => f.type === 'BULL' && !f.mitigated).length;
+        const freshBearFVG = recentFVGs.filter(f => f.type === 'BEAR' && !f.mitigated).length;
+
+        // 5. Order Block (last opposite candle before BOS impulse)
+        let ob = null;
+        if (bos === 'BULL_BOS' && bosIdx > 1) {
+          for (let i = bosIdx - 1; i >= Math.max(0, bosIdx - 8); i--) {
+            if (candles[i].c < candles[i].o) {
+              ob = { type: 'BULL', top: Math.max(candles[i].o, candles[i].c), bottom: candles[i].l, idx: i };
+              break;
+            }
+          }
+        } else if (bos === 'BEAR_BOS' && bosIdx > 1) {
+          for (let i = bosIdx - 1; i >= Math.max(0, bosIdx - 8); i--) {
+            if (candles[i].c > candles[i].o) {
+              ob = { type: 'BEAR', top: candles[i].h, bottom: Math.min(candles[i].o, candles[i].c), idx: i };
+              break;
+            }
+          }
+        } else if (bias === 'BULLISH') {
+          ob = { type: 'BULL', top: Math.max(candles[lowIdx].o, candles[lowIdx].c), bottom: candles[lowIdx].l, idx: lowIdx };
+        } else if (bias === 'BEARISH') {
+          ob = { type: 'BEAR', top: candles[highIdx].h, bottom: Math.min(candles[highIdx].o, candles[highIdx].c), idx: highIdx };
+        }
+
+        // 6. Verticality / Strength (displacement vs time)
+        const totalRange = Math.max(1e-9, Math.abs(last.c - candles[Math.max(0, n - 12)].o));
+        let avgBody = 0;
+        for (let i = Math.max(0, n - 12); i < n; i++) avgBody += Math.abs(candles[i].c - candles[i].o);
+        avgBody = Math.max(1e-9, avgBody / Math.min(12, n));
+        const verticality = Math.min(100, Math.round((totalRange / (avgBody * 6)) * 50 + (freshBullFVG + freshBearFVG) * 10));
 
         return {
-          ...empty,
-          bias: cur.bias, ma21: cur.ma21, ma34: cur.ma34, maSpreadPct: cur.maSpreadPct,
-          lastClosedIdx,
-          trigger: cur.trigger, triggerIdx: cur.trigger ? lastClosedIdx : -1,
-          lastBuyIdx, lastSellIdx, lastTrigger, lastTriggerIdx, lastTriggerAge,
-          recentTrigger, recentTriggerAge: recentTrigger ? lastTriggerAge : null,
-          candles
+          tf: tfName, bias, bos, wickSweep, bosPrice, bosIdx,
+          fvgs: recentFVGs, freshBullFVG, freshBearFVG, ob,
+          verticality, swingHighBody, swingLowBody, swingHighWick, swingLowWick, candles
         };
       }
 
@@ -1372,127 +1443,122 @@
         const h4 = mtf['4H'];
         const h1 = mtf['1H'];
         const m15 = mtf['15m'];
-        const emptyTF = {
-          bias: 'RANGE', ma21: null, ma34: null, maSpreadPct: 0,
-          trigger: null, triggerIdx: -1, recentTrigger: null, recentTriggerAge: null,
-          lastTrigger: null, lastTriggerAge: null, candles: []
-        };
-        const m5 = mtf['5m'] || emptyTF;
+        const m5 = mtf['5m'] || { bias: 'RANGE', bos: 'NONE', freshBullFVG: 0, freshBearFVG: 0, candles: [], ob: null, verticality: 0, wickSweep: 'NONE' };
 
-        // HTF bias dari MA21 vs MA34: 1D sebagai acuan utama, 4H sebagai fallback saat 1D netral.
+        // HTF Bias
         let htfBias = 'RANGE';
         if (d1.bias === 'BULLISH' || (d1.bias === 'RANGE' && h4.bias === 'BULLISH')) htfBias = 'BULLISH';
         else if (d1.bias === 'BEARISH' || (d1.bias === 'RANGE' && h4.bias === 'BEARISH')) htfBias = 'BEARISH';
 
-        // Trigger hanya dari last closed candle. Urutan prioritas: 1H -> 15m -> 5m.
-        const tfOrder = [['1H', h1], ['15m', m15], ['5m', m5]];
+        // LTF Trigger: 15m/1H body BOS + fresh FVG in 1H, 15m, OR 5m
+        const bullConfirm = (h1.bos === 'BULL_BOS' || m15.bos === 'BULL_BOS') && (h1.freshBullFVG > 0 || m15.freshBullFVG > 0 || m5.freshBullFVG > 0);
+        const bearConfirm = (h1.bos === 'BEAR_BOS' || m15.bos === 'BEAR_BOS') && (h1.freshBearFVG > 0 || m15.freshBearFVG > 0 || m5.freshBearFVG > 0);
+
         let signal = 'WAIT';
-        let triggerTfName = null, triggerTf = null, triggerIdx = -1, triggerAge = null;
-
-        for (const [tfName, tf] of tfOrder) {
-          if (tf.trigger === 'BUY' || tf.trigger === 'SELL') {
-            signal = tf.trigger;
-            triggerTfName = tfName; triggerTf = tf; triggerIdx = tf.triggerIdx; triggerAge = 0;
-            break;
-          }
-        }
-
-        if (!triggerTf) {
-          let best = null;
-          tfOrder.forEach(([tfName, tf], order) => {
-            if (!tf.recentTrigger) return;
-            const cand = { tfName, tf, idx: tf.lastTriggerIdx, age: tf.recentTriggerAge, order, dir: tf.recentTrigger };
-            if (!best || cand.age < best.age || (cand.age === best.age && cand.order < best.order)) best = cand;
-          });
-          if (best) {
-            signal = best.dir === 'BUY' ? 'WATCH_BUY' : 'WATCH_SELL';
-            triggerTfName = best.tfName; triggerTf = best.tf; triggerIdx = best.idx; triggerAge = best.age;
-          }
-        }
-
-        const dirBias =
-          (signal === 'BUY' || signal === 'WATCH_BUY') ? 'BULLISH' :
-          (signal === 'SELL' || signal === 'WATCH_SELL') ? 'BEARISH' : 'RANGE';
-
         let context = 'NEUTRAL';
-        if (dirBias !== 'RANGE') context = (htfBias === dirBias) ? 'PRO-TREND' : 'PULLBACK';
-
-        // Scoring (0-100): trigger aktif paling besar, lalu keselarasan HTF dan lebar spread MA.
         let score = 30;
+
+        if (bullConfirm) {
+          signal = 'BUY';
+          context = htfBias === 'BULLISH' ? 'PRO-TREND' : 'PULLBACK';
+        } else if (bearConfirm) {
+          signal = 'SELL';
+          context = htfBias === 'BEARISH' ? 'PRO-TREND' : 'PULLBACK';
+        } else if (h1.bos === 'BULL_BOS' || m15.bos === 'BULL_BOS' || h4.bos === 'BULL_BOS') {
+          signal = 'WATCH_BUY';
+          context = htfBias === 'BULLISH' ? 'PRO-TREND' : 'PULLBACK';
+        } else if (h1.bos === 'BEAR_BOS' || m15.bos === 'BEAR_BOS' || h4.bos === 'BEAR_BOS') {
+          signal = 'WATCH_SELL';
+          context = htfBias === 'BEARISH' ? 'PRO-TREND' : 'PULLBACK';
+        }
+
+        // Scoring (0-100)
         if (signal === 'BUY' || signal === 'SELL') score += 28;
         else if (signal.startsWith('WATCH')) score += 12;
         if (context === 'PRO-TREND') score += 16;
-        if (dirBias !== 'RANGE') {
-          const alignment = [d1, h4, h1, m15, m5].filter(tf => tf.bias === dirBias).length;
-          score += Math.min(10, alignment * 2);
-        }
-        const refSpreadTf = triggerTf || h1 || m15;
-        score += Math.min(8, Math.floor(Math.abs(refSpreadTf.maSpreadPct || 0) * 10));
-        if (signal === 'BUY' || signal === 'SELL') {
-          if (triggerTfName === '1H') score += 4;
-          else if (triggerTfName === '15m') score += 3;
-          else if (triggerTfName === '5m') score += 1;
-        }
+        if (h4.ob && ((signal.includes('BUY') && h4.ob.type === 'BULL') || (signal.includes('SELL') && h4.ob.type === 'BEAR'))) score += 10;
+        const freshCount = h1.freshBullFVG + h1.freshBearFVG + m15.freshBullFVG + m15.freshBearFVG + m5.freshBullFVG + m5.freshBearFVG;
+        score += Math.min(12, freshCount * 3);
+        score += Math.min(8, Math.round(h1.verticality / 15));
         score = Math.min(98, Math.max(15, score));
 
-        // Entry/SL/TP hanya untuk trigger yang masih aktif di last closed candle.
+        // Entry / SL / TP (PURE structure — SL outside full swing wick, TP at BODY, no fake % floors)
         const price = base.price;
+        const refTF = m15.candles.length >= 25 ? m15 : h1;
         let entry = null, sl = null, tp1 = null, tp2 = null, rr1 = null, rr2 = null, rr = 0;
-        if ((signal === 'BUY' || signal === 'SELL') && triggerTf && triggerIdx >= 0) {
-          const tc = triggerTf.candles[triggerIdx];
-          entry = tc.c;
-          if (signal === 'BUY') {
-            sl = tc.l;
-            const risk = entry - sl;
-            if (risk > 0) {
-              tp1 = entry + risk;
-              const tp2Raw = entry + 2 * risk;
-              tp2 = tp2Raw > 0 ? tp2Raw : null;
-              rr1 = 1; rr2 = tp2 ? 2 : null; rr = rr2 ?? rr1 ?? 0;
-            }
+
+        if (signal === 'BUY' || signal === 'WATCH_BUY') {
+          const bosTF = (m15.bos === 'BULL_BOS' && m15.bosIdx >= 0) ? m15 : ((h1.bos === 'BULL_BOS' && h1.bosIdx >= 0) ? h1 : null);
+          entry = bosTF ? bosTF.candles[bosTF.bosIdx].c : price;
+          const slMode = (DOM.btSlMode && DOM.btSlMode.value) || 'tight';
+          if (slMode === 'tight' && refTF.candles.length >= 8) {
+            const rec = refTF.candles.slice(-8);
+            const recLow = Math.min(...rec.map(c => c.l));
+            sl = (refTF.ob && refTF.ob.type === 'BULL' && refTF.ob.bottom < entry) ? Math.min(refTF.ob.bottom, recLow) : recLow;
           } else {
-            sl = tc.h;
-            const risk = sl - entry;
-            if (risk > 0) {
-              tp1 = entry - risk;
-              const tp2Raw = entry - 2 * risk;
-              tp2 = tp2Raw > 0 ? tp2Raw : null;
-              rr1 = 1; rr2 = tp2 ? 2 : null; rr = rr2 ?? rr1 ?? 0;
+            sl = refTF.swingLowWick;
+          }
+          const risk = entry - sl;
+          if (risk > 0) {
+            if (h1.swingHighBody && h1.swingHighBody > entry) {
+              tp1 = h1.swingHighBody;
+              rr1 = (tp1 - entry) / risk;
             }
+            if (h4.swingHighBody && h4.swingHighBody > (tp1 || entry)) {
+              tp2 = h4.swingHighBody;
+              rr2 = (tp2 - entry) / risk;
+            }
+            rr = rr2 ?? rr1 ?? 0;
+          }
+        } else if (signal === 'SELL' || signal === 'WATCH_SELL') {
+          const bosTF = (m15.bos === 'BEAR_BOS' && m15.bosIdx >= 0) ? m15 : ((h1.bos === 'BEAR_BOS' && h1.bosIdx >= 0) ? h1 : null);
+          entry = bosTF ? bosTF.candles[bosTF.bosIdx].c : price;
+          const slMode = (DOM.btSlMode && DOM.btSlMode.value) || 'tight';
+          if (slMode === 'tight' && refTF.candles.length >= 8) {
+            const rec = refTF.candles.slice(-8);
+            const recHigh = Math.max(...rec.map(c => c.h));
+            sl = (refTF.ob && refTF.ob.type === 'BEAR' && refTF.ob.top > entry) ? Math.max(refTF.ob.top, recHigh) : recHigh;
+          } else {
+            sl = refTF.swingHighWick;
+          }
+          const risk = sl - entry;
+          if (risk > 0) {
+            if (h1.swingLowBody && h1.swingLowBody < entry) {
+              tp1 = h1.swingLowBody;
+              rr1 = (entry - tp1) / risk;
+            }
+            if (h4.swingLowBody && h4.swingLowBody < (tp1 || entry)) {
+              tp2 = h4.swingLowBody;
+              rr2 = (entry - tp2) / risk;
+            }
+            rr = rr2 ?? rr1 ?? 0;
           }
         }
 
         // Narrative
-        const tfLabel = triggerTfName || '1H/15m/5m';
         let narrative = '';
-        if (signal === 'BUY') {
-          narrative = `Setup BUY aktif di ${tfLabel}: MA21 berada di atas MA34, kaki bawah candle terakhir yang sudah close menembus MA21, tetapi bodi candle tetap di atas MA21. ${context === 'PRO-TREND' ? 'Arah ini juga searah bias HTF MA21/34.' : 'Catatan: arah ini berlawanan/range terhadap HTF, jadi perlakukan sebagai pullback/counter-HTF.'} Entry memakai close candle trigger, SL di bawah Low trigger, TP1 di 1R dan TP2 di 2R.`;
-        } else if (signal === 'SELL') {
-          narrative = `Setup SELL aktif di ${tfLabel}: MA21 berada di bawah MA34, kaki atas candle terakhir yang sudah close menembus MA21, tetapi bodi candle tetap di bawah MA21. ${context === 'PRO-TREND' ? 'Arah ini juga searah bias HTF MA21/34.' : 'Catatan: arah ini berlawanan/range terhadap HTF, jadi perlakukan sebagai pullback/counter-HTF.'} Entry memakai close candle trigger, SL di atas High trigger, TP1 di 1R dan TP2 di 2R.`;
+        if (signal === 'BUY' || signal === 'SELL') {
+          const dir = signal === 'BUY' ? 'BULLISH (Long)' : 'BEARISH (Short)';
+          narrative = `Setup ${dir} ${context === 'PRO-TREND' ? 'searah tren utama HTF' : 'berupa pullback (counter-trend)'}. Struktur LTF telah ditembus dengan BODY close disertai FVG fresh yang belum termitigasi. Tempatkan SL di luar seluruh struktur dan targetkan TP pada BODY struktur sebelumnya (bukan wick).`;
         } else if (signal.startsWith('WATCH')) {
-          narrative = `Trigger ${signal === 'WATCH_BUY' ? 'BUY' : 'SELL'} di ${tfLabel} muncul ${triggerAge} candle closed lalu dan sudah lewat. Jangan entry hanya dari trigger lama — tunggu candle rejection MA21 baru yang close dengan pola yang sama.`;
+          narrative = `Terdeteksi penembusan struktur awal (${signal === 'WATCH_BUY' ? 'naik' : 'turun'}), tetapi belum memenuhi seluruh syarat FVG fresh di 1H/15m. Tunggu konfirmasi body close + FVG baru sebelum entry.`;
         } else {
-          narrative = `Belum ada trigger MA21/34 pada last closed candle 1H/15m/5m. Untuk BUY tunggu MA21>MA34, Low menembus MA21, lalu Open & Close tetap di atas MA21. Untuk SELL tunggu kebalikannya.`;
+          narrative = `Pasar sedang akumulasi / belum ada BOS dengan body close yang valid. Hindari entry sebelum pasar memberikan konfirmasi struktur yang jelas.`;
         }
 
-        const isCurrentTrigger = signal === 'BUY' || signal === 'SELL';
-        const localBiasOk = dirBias !== 'RANGE'
-          ? (triggerTf ? triggerTf.bias === dirBias : (h1.bias === dirBias || m15.bias === dirBias))
-          : false;
         const checklist = [
-          { ok: htfBias !== 'RANGE', text: `Bias HTF MA21/34 jelas (${htfBias})` },
-          { ok: localBiasOk, text: `Bias lokal searah sinyal: MA21 ${dirBias === 'BULLISH' ? 'di atas' : (dirBias === 'BEARISH' ? 'di bawah' : '—')} MA34${triggerTfName ? ` di ${triggerTfName}` : ''}` },
-          { ok: isCurrentTrigger, text: isCurrentTrigger ? `Trigger ${signal} aktif pada last closed candle ${tfLabel}` : (signal.startsWith('WATCH') ? 'Trigger terakhir sudah lewat; tunggu rejection baru' : 'Belum ada trigger rejection di last closed candle') },
-          { ok: isCurrentTrigger, text: `Kaki menembus MA21 tetapi bodi (${signal === 'SELL' ? 'Open & Close' : 'Open & Close'}) tetap di sisi yang benar` },
-          { ok: context === 'PRO-TREND', text: `Searah bias HTF (${context})` },
-          { ok: rr >= 1.0, text: `Rencana R:R ${rr.toFixed(2)}R (TP1 1R · TP2 2R)` }
+          { ok: htfBias !== 'RANGE', text: `Konteks HTF jelas (${htfBias})` },
+          { ok: h1.bos !== 'NONE' || m15.bos !== 'NONE', text: `BOS dengan body close di 1H/15m` },
+          { ok: freshCount > 0, text: `FVG fresh belum termitigasi (${freshCount} zona)` },
+          { ok: Boolean(h4.ob || h1.ob), text: `Order Block 4H/1H teridentifikasi` },
+          { ok: context === 'PRO-TREND', text: `Searah order flow HTF (${context})` },
+          { ok: rr >= 1.0, text: `Variable R:R logis (${rr.toFixed(2)}R di Body)` }
         ];
 
         return {
           ...base,
           htfBias, signal, context, score,
           entry, sl, tp1, tp2, rr, rr1, rr2,
-          triggerTfName, triggerIdx, triggerAge,
           narrative, checklist, mtf
         };
       }
@@ -1500,14 +1566,18 @@
       // ============================================================
       // LIVE API FETCHERS (OKX & GATE.IO)
       // ============================================================
-      function sortTop50Candidates(list) {
+      function presetComparator() {
         const preset = DOM.presetSelect ? DOM.presetSelect.value : 'combo';
-        return list.sort((a, b) => {
+        return (a, b) => {
           if (preset === 'volume') return b.vol24h - a.vol24h;
           if (preset === 'mover') return Math.abs(b.changePct) - Math.abs(a.changePct);
           if (preset === 'liquidity') return (b.vol24h * (1 + b.rangePct / 10)) - (a.vol24h * (1 + a.rangePct / 10));
           return (b.vol24h * (1 + Math.abs(b.changePct) / 10)) - (a.vol24h * (1 + Math.abs(a.changePct) / 10));
-        }).slice(0, Number(DOM.scanLimitSelect?.value || 50));
+        };
+      }
+
+      function sortTop50Candidates(list) {
+        return list.sort(presetComparator()).slice(0, Number(DOM.scanLimitSelect?.value || 50));
       }
 
       async function fetchWithTimeout(url, ms = 9000) {
@@ -1648,7 +1718,7 @@
             rangePct: Number(t.low_24h) > 0 ? ((Number(t.high_24h) - Number(t.low_24h)) / Number(t.low_24h)) * 100 : 0
           }))
           .filter(x => x.vol24h > 1000000 && x.price > 0)
-          .sort((a, b) => { const p = DOM.presetSelect ? DOM.presetSelect.value : "combo"; if (p === "volume") return b.vol24h - a.vol24h; if (p === "mover") return Math.abs(b.changePct) - Math.abs(a.changePct); if (p === "liquidity") return (b.vol24h * (1 + b.rangePct / 10)) - (a.vol24h * (1 + a.rangePct / 10)); return (b.vol24h * (1 + Math.abs(b.changePct) / 10)) - (a.vol24h * (1 + Math.abs(a.changePct) / 10)); })
+          .sort(presetComparator())
           .slice(0, Number(DOM.scanLimitSelect?.value || 50));
 
         if (!candidates.length) throw new Error('Data ticker Gate.io kosong');
@@ -1736,7 +1806,7 @@
             };
           })
           .filter(x => x.vol24h > 1000000 && x.price > 0)
-          .sort((a, b) => { const p = DOM.presetSelect ? DOM.presetSelect.value : "combo"; if (p === "volume") return b.vol24h - a.vol24h; if (p === "mover") return Math.abs(b.changePct) - Math.abs(a.changePct); if (p === "liquidity") return (b.vol24h * (1 + b.rangePct / 10)) - (a.vol24h * (1 + a.rangePct / 10)); return (b.vol24h * (1 + Math.abs(b.changePct) / 10)) - (a.vol24h * (1 + Math.abs(a.changePct) / 10)); })
+          .sort(presetComparator())
           .slice(0, Number(DOM.scanLimitSelect?.value || 50));
 
         if (!candidates.length) throw new Error('Data ticker Gate.io Futures kosong');
@@ -1924,7 +1994,7 @@
         DOM.detChange.textContent = `${token.changePct >= 0 ? '+' : ''}${token.changePct.toFixed(2)}% (24j)`;
         DOM.detChange.className = 'price-chg ' + (token.changePct >= 0 ? 'pos' : 'neg');
 
-        DOM.detContextBadge.textContent = token.context === 'PRO-TREND' ? 'PRO-TREND (Searah HTF MA21/34)' : (token.context === 'PULLBACK' ? 'PULLBACK (Berlawanan HTF MA21/34)' : 'NETRAL / RANGE');
+        DOM.detContextBadge.textContent = token.context === 'PRO-TREND' ? 'PRO-TREND (Searah HTF)' : (token.context === 'PULLBACK' ? 'PULLBACK (Counter-Trend)' : 'NETRAL / RANGE');
         DOM.detNarrative.textContent = token.narrative;
         DOM.detEntry.textContent = fmtPrice(token.entry);
         DOM.detSL.textContent = fmtPrice(token.sl);
@@ -1941,26 +2011,25 @@
           </div>
         `).join('');
 
-        // Multi-TF Table (MA21/34)
+        // Multi-TF Table
         DOM.mtfBody.innerHTML = ['1D', '4H', '1H', '15m', '5m'].map(tf => {
-          const d = token.mtf[tf] || {
-            bias: 'RANGE', ma21: null, ma34: null, maSpreadPct: 0,
-            trigger: null, recentTrigger: null, recentTriggerAge: null, lastTrigger: null, lastTriggerAge: null
-          };
+          const d = token.mtf[tf];
           const biasBadge = d.bias === 'BULLISH' ? '<span class="badge badge-green">BULLISH</span>' : d.bias === 'BEARISH' ? '<span class="badge badge-red">BEARISH</span>' : '<span class="badge badge-muted">RANGE</span>';
-          let trigTxt = '<span style="color:var(--text-dim);">Belum ada trigger</span>';
-          if (d.trigger === 'BUY') trigTxt = '<span class="pos">BUY · last closed</span>';
-          else if (d.trigger === 'SELL') trigTxt = '<span class="neg">SELL · last closed</span>';
-          else if (d.recentTrigger) trigTxt = `<span style="color:var(--amber);">${d.recentTrigger} · ${d.recentTriggerAge} candle lalu</span>`;
-          else if (d.lastTrigger) trigTxt = `<span style="color:var(--text-muted);">${d.lastTrigger} · ${d.lastTriggerAge} candle lalu</span>`;
-          const spreadTxt = d.maSpreadPct == null ? '—' : `${d.maSpreadPct >= 0 ? '+' : ''}${Number(d.maSpreadPct).toFixed(2)}%`;
-          const statusTxt = d.trigger ? '<span class="badge badge-blue">Trigger</span>' : '<span class="badge badge-muted">Wait</span>';
+          const bosPriceTxt = d.bosPrice != null ? ` @ ${fmtPrice(d.bosPrice)}` : '';
+          const bosTxt = d.bos === 'BULL_BOS' ? `<span class="pos">BULL (Body)${bosPriceTxt}</span>` : d.bos === 'BEAR_BOS' ? `<span class="neg">BEAR (Body)${bosPriceTxt}</span>` : (d.wickSweep !== 'NONE' ? '<span style="color:var(--amber);">Wick Only (Invalid)</span>' : '<span style="color:var(--text-dim);">Belum ada</span>');
+          const freshList = (d.fvgs || []).filter(f => !f.mitigated);
+          const latestFVG = freshList.length ? freshList[freshList.length - 1] : null;
+          const fvgTxt = latestFVG
+            ? `<span class="${latestFVG.type === 'BULL' ? 'pos' : 'neg'}">${latestFVG.type}</span> ${fmtPrice(latestFVG.bottom)}–${fmtPrice(latestFVG.top)} <span style="color:var(--text-dim);">(${freshList.length} fresh)</span>`
+            : '<span style="color:var(--text-dim);">Belum ada</span>';
+          const obTxt = d.ob ? `${d.ob.type} OB <span class="mono" style="color:var(--text-muted);font-size:10.5px;">${fmtPrice(d.ob.bottom)}–${fmtPrice(d.ob.top)}</span>` : '<span style="color:var(--text-dim);">Belum ada</span>';
+          const statusTxt = d.bos !== 'NONE' && freshList.length > 0 ? '<span class="badge badge-blue">Valid</span>' : '<span class="badge badge-muted">Wait</span>';
           return `<tr>
             <td class="mono" style="font-weight:700;">${tf}</td>
-            <td>${biasBadge} <span class="mono" style="font-size:10.5px;color:var(--text-dim);">${spreadTxt}</span></td>
-            <td class="mono" style="font-size:11px;">${trigTxt}</td>
-            <td class="mono" style="font-size:11px;">${fmtPrice(d.ma21)}</td>
-            <td class="mono" style="font-size:11px;">${fmtPrice(d.ma34)}</td>
+            <td>${biasBadge}</td>
+            <td class="mono" style="font-size:11px;">${bosTxt}</td>
+            <td class="mono" style="font-size:11px;">${fvgTxt}</td>
+            <td style="font-size:11px;">${obTxt}</td>
             <td>${statusTxt}</td>
           </tr>`;
         }).join('');
@@ -1995,7 +2064,7 @@
 
         if (chartMeta && (chartMeta.token?.symbol !== token.symbol || chartMeta.tf !== tf)) state.chartPan = 0;
         // ---- VIEWPORT: berapa candle yang DITAMPILKAN (zoom) ----
-        // Data historis tetap penuh (untuk MA21/MA34), yang diubah hanya lebar tampilan.
+        // Data historis tetap penuh (untuk SMA 200, OB, FVG), yang diubah hanya lebar tampilan.
         const total = allCandles.length;
         const pxPerCandle = 8;                                   // lebar nyaman per candle (mode Auto)
         const autoShow = Math.max(30, Math.floor(plotW / pxPerCandle));
@@ -2094,6 +2163,55 @@
           ctx.restore();
         }
 
+        // Order Block Zone
+        if (DOM.chkOB.checked && tfData.ob) {
+          const ob = tfData.ob;
+          const y1 = yOf(ob.top), y2 = yOf(ob.bottom);
+          const x1 = xOf(Math.max(0, vIdx(ob.idx)));
+          ctx.fillStyle = 'rgba(59, 130, 246, 0.16)';
+          ctx.strokeStyle = 'rgba(59, 130, 246, 0.6)';
+          ctx.fillRect(x1, Math.min(y1, y2), W - padR - x1, Math.max(2, Math.abs(y2 - y1)));
+          ctx.strokeRect(x1, Math.min(y1, y2), W - padR - x1, Math.max(2, Math.abs(y2 - y1)));
+          ctx.fillStyle = '#7bb0ff';
+          ctx.fillText(`${ob.type} OB`, x1 + 4, Math.min(y1, y2) + 10);
+        }
+
+        // FVG Zones
+        if (DOM.chkFVG.checked && tfData.fvgs) {
+          tfData.fvgs.forEach(f => {
+            const y1 = yOf(f.top), y2 = yOf(f.bottom);
+            const x1 = xOf(Math.max(0, vIdx(f.idx)));
+            const isBull = f.type === 'BULL';
+            const alpha = f.mitigated ? 0.06 : 0.18;
+            ctx.fillStyle = isBull ? `rgba(0, 200, 150, ${alpha})` : `rgba(255, 77, 106, ${alpha})`;
+            ctx.fillRect(x1, Math.min(y1, y2), W - padR - x1, Math.max(2, Math.abs(y2 - y1)));
+            if (!f.mitigated) {
+              ctx.strokeStyle = isBull ? 'rgba(0, 200, 150, 0.55)' : 'rgba(255, 77, 106, 0.55)';
+              ctx.strokeRect(x1, Math.min(y1, y2), W - padR - x1, Math.max(2, Math.abs(y2 - y1)));
+              ctx.fillStyle = isBull ? '#00c896' : '#ff4d6a';
+              ctx.font = 'bold 9.5px ui-monospace, monospace';
+              ctx.fillText(`FVG ${f.type === 'BULL' ? 'B' : 'S'} ${fmtPrice(f.bottom)}–${fmtPrice(f.top)}`, x1 + 4, Math.min(y1, y2) + 10);
+              ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
+            }
+          });
+        }
+
+        // BOS Line (Body Close)
+        if (DOM.chkBOS.checked && tfData.bos !== 'NONE' && tfData.bosPrice != null) {
+          const y = yOf(tfData.bosPrice);
+          ctx.save();
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = '#f5b942';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(W - padR, y);
+          ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = '#f5b942';
+          ctx.fillText(`BOS (${tfData.bos === 'BULL_BOS' ? 'Bull Body' : 'Bear Body'})`, padL + 6, y - 5);
+        }
+
         // Candlesticks
         for (let i = 0; i < n; i++) {
           const c = candles[i];
@@ -2116,31 +2234,6 @@
           const top = Math.min(yOpen, yClose);
           const h = Math.max(1.5, Math.abs(yClose - yOpen));
           ctx.fillRect(x - bodyW / 2, top, bodyW, h);
-        }
-
-        // MA21/34 Wick Rejection markers (candle terakhir masih forming, jadi tidak ditandai)
-        if (DOM.chkTrig && DOM.chkTrig.checked) {
-          ctx.font = 'bold 9px sans-serif';
-          ctx.textAlign = 'center';
-          for (let i = startIdx; i < Math.min(endIdx, total - 1); i++) {
-            const sig = maStrategyAt(allCandles, i);
-            if (!sig.trigger) continue;
-            const c = allCandles[i];
-            const x = xOf(vIdx(i));
-            if (sig.trigger === 'BUY') {
-              const y = yOf(c.l) + 12;
-              ctx.fillStyle = '#00c896';
-              ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x - 5, y + 3); ctx.lineTo(x + 5, y + 3); ctx.closePath(); ctx.fill();
-              ctx.fillText('BUY', x, y + 12);
-            } else {
-              const y = yOf(c.h) - 12;
-              ctx.fillStyle = '#ff4d6a';
-              ctx.beginPath(); ctx.moveTo(x, y + 6); ctx.lineTo(x - 5, y - 3); ctx.lineTo(x + 5, y - 3); ctx.closePath(); ctx.fill();
-              ctx.fillText('SELL', x, y - 5);
-            }
-          }
-          ctx.textAlign = 'left';
-          ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
         }
 
         // Entry / SL / TP Lines
@@ -2170,7 +2263,7 @@
           drawLvl(token.tp2, 'TP2', '#f5b942');
         }
 
-        // MA 21/34 (dihitung dari SELURUH history, digambar pada area yang tampil)
+        // SMA 21 / 34 / 55 / 200 (dihitung dari SELURUH history, digambar pada area yang tampil)
         if (DOM.chkSMA && DOM.chkSMA.checked) {
           const smaOf = (len) => {
             const out = new Array(total).fill(null);
@@ -2199,6 +2292,8 @@
           };
           drawSMA(21, '#00bcd4');
           drawSMA(34, '#8bc34a');
+          drawSMA(55, '#ff9800');
+          drawSMA(200, '#e91e63');
         }
 
         // Volume Momentum markers (VM+ / VM-)
@@ -2317,8 +2412,6 @@
           });
           state.allTokens[idx] = updated;
           applyFiltersAndRender();
-          const depthLbl = document.getElementById('chartDepthLabel');
-          if (depthLbl) depthLbl.textContent = `(${chartLimit()} candle)`;
           if (state.selectedSymbol === symbol) selectToken(symbol);
           if (!silent) setStatus('live', `${source.toUpperCase()} Live · ${symbol.replace('-USDT','')} updated`);
         } catch (err) {
@@ -2378,33 +2471,48 @@
           DOM.btnRunBacktest.disabled = false;
         }
 
-        if (candles.length < 35) {
+        if (candles.length < 32) {
           DOM.btBody.innerHTML = `<tr><td colspan="7" style="color:var(--text-dim);text-align:center;">Data candle ${tf} tidak cukup untuk backtest.</td></tr>`;
           return;
         }
 
         const trades = [];
+        const slMode = (DOM.btSlMode && DOM.btSlMode.value) || 'tight';
         const minRR = Math.max(0.05, Number(state.settings.btMinRR) || 0.5);
         const feeR = feePct();
-        const TP_R = 2;
         let cooldownUntil = 0;
 
-        for (let i = 33; i < candles.length - 1; i++) {
+        for (let i = 26; i < candles.length - 1; i++) {
           if (i < cooldownUntil) continue;
-          const sig = maStrategyAt(candles, i);
-          if (!sig.trigger) continue;
+          const slice = candles.slice(0, i + 1);
+          const ana = analyzeTimeframe(slice, tf);
+          const isBull = ana.bos === 'BULL_BOS' && ana.freshBullFVG > 0;
+          const isBear = ana.bos === 'BEAR_BOS' && ana.freshBearFVG > 0;
+          if (!isBull && !isBear) continue;
 
-          const isBull = sig.trigger === 'BUY';
-          const dir = sig.trigger;
+          const dir = isBull ? 'BUY' : 'SELL';
           const entry = candles[i].c;
-          const sl = isBull ? candles[i].l : candles[i].h;
-          if (sl == null || !isFinite(sl)) continue;
+
+          // SL mengikuti #btSlMode persis seperti evaluasi live (OB / 8 candle vs swing)
+          let sl = null;
+          if (slMode === 'tight' && i >= 7) {
+            const rec = candles.slice(i - 7, i + 1);
+            const recLow = Math.min(...rec.map(c => c.l));
+            const recHigh = Math.max(...rec.map(c => c.h));
+            sl = isBull
+              ? ((ana.ob && ana.ob.type === 'BULL' && ana.ob.bottom < entry) ? Math.min(ana.ob.bottom, recLow) : recLow)
+              : ((ana.ob && ana.ob.type === 'BEAR' && ana.ob.top > entry) ? Math.max(ana.ob.top, recHigh) : recHigh);
+          } else {
+            sl = isBull ? ana.swingLowWick : ana.swingHighWick;
+          }
+          if (sl === null || !isFinite(sl)) continue;
           const risk = isBull ? (entry - sl) : (sl - entry);
           if (risk <= 0) continue;
 
-          const tp = isBull ? (entry + TP_R * risk) : (entry - TP_R * risk);
-          if (!isFinite(tp) || tp <= 0) continue;
-          const rr = TP_R;
+          // Target previous body (fallback to 1.0R structural swing if immediate body already passed)
+          let tp = isBull ? ana.swingHighBody : ana.swingLowBody;
+          if (!tp || (isBull && tp <= entry) || (!isBull && tp >= entry)) continue;
+          const rr = (isBull ? (tp - entry) : (entry - tp)) / risk;
           if (rr < minRR) continue;
 
           let outcome = 'OPEN', rRes = 0, exitIdx = candles.length - 1;
@@ -2421,7 +2529,7 @@
           // Fee dikurangkan dari hasil R (menang maupun kalah) agar Net Result realistis
           if (outcome === 'WIN') rRes = Math.max(0, rRes - feeR);
           else if (outcome === 'LOSS') rRes = rRes - feeR;
-          trades.push({ num: trades.length + 1, dir, entry, sl, tp, rr, outcome, rRes, entryIdx: i, exitIdx, fee: feeR, risk });
+          trades.push({ num: trades.length + 1, dir, entry, sl, tp, rr, outcome, rRes, entryIdx: i, exitIdx, fee: feeR });
           cooldownUntil = exitIdx + 1;
         }
 
@@ -2439,7 +2547,7 @@
         const winRate = closed.length ? Math.round((wins / closed.length) * 100) : 0;
         const netR = closed.reduce((s, t) => s + t.rRes, 0);
 
-        DOM.btSub.textContent = `${token.symbol.replace('-', '/')} · TF ${tf} · ${candles.length} candle · SL Low/High trigger · TP 2R · fee ${feeR.toFixed(2)}R · min ${minRR.toFixed(2)}R`;
+        DOM.btSub.textContent = `${token.symbol.replace('-', '/')} · TF ${tf} · ${candles.length} candle · SL ${slMode === 'tight' ? 'Ketat' : 'Lebar'} · fee ${feeR.toFixed(2)}R · min ${minRR.toFixed(2)}R`;
         DOM.btTotal.textContent = trades.length;
         DOM.btWinRate.textContent = closed.length ? `${winRate}%` : '—';
         DOM.btWL.textContent = `${wins}W / ${losses}L`;
@@ -2447,7 +2555,7 @@
         DOM.btNetR.className = 'val ' + (netR >= 0 ? 'pos' : 'neg');
 
         if (!trades.length) {
-          DOM.btBody.innerHTML = `<tr><td colspan="7" style="color:var(--text-dim);text-align:center;">Tidak ada trigger MA21/34 Wick Rejection pada ${candles.length} candle ${tf} terakhir.</td></tr>`;
+          DOM.btBody.innerHTML = `<tr><td colspan="7" style="color:var(--text-dim);text-align:center;">Tidak ada setup BOS + FVG Fresh pada ${candles.length} candle ${tf} terakhir.</td></tr>`;
           return;
         }
         DOM.btBody.innerHTML = trades.map(t => {
@@ -2493,11 +2601,10 @@
         };
         const activeTrade = [...rep.trades].reverse().find(t => t.entryIdx < clamped);
         if (activeTrade) {
-          const risk1 = activeTrade.risk || Math.abs(activeTrade.entry - activeTrade.sl);
           tempToken.entry = activeTrade.entry;
           tempToken.sl = activeTrade.sl;
-          tempToken.tp1 = activeTrade.dir === 'BUY' ? activeTrade.entry + risk1 : activeTrade.entry - risk1;
-          tempToken.tp2 = activeTrade.tp;
+          tempToken.tp1 = activeTrade.tp;
+          tempToken.tp2 = null;
         }
         drawChart(tempToken, rep.tf);
       }
@@ -2524,6 +2631,16 @@
         if (token) drawChart(token, state.selectedTF);
       });
 
+      if (DOM.btSlMode) {
+        DOM.btSlMode.addEventListener('change', () => {
+          state.allTokens = state.allTokens.map(t => buildTokenEvaluation(
+            { symbol: t.symbol, rawPair: t.rawPair, price: t.price, vol24h: t.vol24h, changePct: t.changePct, rangePct: t.rangePct },
+            t.mtf
+          ));
+          applyFiltersAndRender();
+          if (state.selectedSymbol) selectToken(state.selectedSymbol);
+        });
+      }
       DOM.btnRunBacktest.addEventListener('click', runBacktestOnSelected);
       if (DOM.scanLimitSelect) {
         const updateScanBtnLabel = () => {
@@ -2538,11 +2655,11 @@
         if (state.selectedSymbol) refreshSingleToken(state.selectedSymbol, false);
       });
 
-      // Live auto-refresh for the currently selected chart every 15s
+      // Live auto-refresh for the currently selected chart (interval: settings.liveSec, default 15s)
       setInterval(() => {
         if (!DOM.chkAutoRefresh.checked || state.isScanning || !state.selectedSymbol) return;
         refreshSingleToken(state.selectedSymbol, true);
-      }, 15000);
+      }, Math.max(5, Number(state.settings.liveSec) || 15) * 1000);
       [DOM.searchInput, DOM.minVolInput, DOM.minMoveInput, DOM.signalFilter, DOM.contextFilter, DOM.sortSelect]
         .forEach(el => el.addEventListener('input', applyFiltersAndRender));
 
@@ -2556,7 +2673,7 @@
         });
       });
 
-      [DOM.chkTrig, DOM.chkLevels, DOM.chkSMA, DOM.chkFibFans, DOM.chkPD, DOM.chkVM].forEach(chk => {
+      [DOM.chkFVG, DOM.chkOB, DOM.chkBOS, DOM.chkLevels, DOM.chkSMA, DOM.chkFibFans, DOM.chkPD, DOM.chkVM].forEach(chk => {
         if (!chk) return;
         chk.addEventListener('change', () => {
           const token = state.allTokens.find(t => t.symbol === state.selectedSymbol);
@@ -2744,5 +2861,5 @@
       })();
     })();
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a71eb80d0f943dd8',t:'MTc5ODYwOTMyMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a71eb80d0f943dd8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a71f013c8994ef6e',t:'MTc5ODYxMjMyMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a71f013c8994ef6e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
