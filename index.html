@@ -1,0 +1,2748 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZAZAN mugi Halal — Multi-TF MA21/34 Wick Rejection Screener</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --bg-elev: #121722;
+      --bg-card: #161c2a;
+      --bg-hover: #1d2538;
+      --border: #242e45;
+      --text: #e6ecf5;
+      --text-muted: #8b9bb4;
+      --text-dim: #5e6e88;
+      --green: #00c896;
+      --green-bg: rgba(0, 200, 150, 0.12);
+      --red: #ff4d6a;
+      --red-bg: rgba(255, 77, 106, 0.12);
+      --amber: #f5b942;
+      --amber-bg: rgba(245, 185, 66, 0.12);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.14);
+      --purple: #8b5cf6;
+      --purple-bg: rgba(139, 92, 246, 0.14);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font);
+      background: radial-gradient(1200px 600px at 10% -10%, #142038 0%, var(--bg) 55%);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 14, 20, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .topbar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #00c896, #3b82f6);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #081018;
+      font-size: 15px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+    }
+    .brand p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+    .dot.live { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.demo { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: #354466;
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #00c896, #059e78);
+      border-color: #00c896;
+      color: #061310;
+      font-weight: 700;
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      background: linear-gradient(135deg, #00d9a3, #05b085);
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11px;
+    }
+    .btn-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-tab.active {
+      background: var(--blue-bg);
+      border-color: rgba(59, 130, 246, 0.4);
+      color: #7bb0ff;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: none;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+    }
+    .progress-wrap.show { display: block; }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .progress-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: #1b2232;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #00c896);
+      transition: width 0.2s ease;
+    }
+
+    /* Notice Banner */
+    .notice {
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #bfd7ff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .notice.warn {
+      background: rgba(245, 185, 66, 0.08);
+      border-color: rgba(245, 185, 66, 0.3);
+      color: #ffd982;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    }
+    @media (min-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    .kpi-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 700;
+      font-family: var(--mono);
+      letter-spacing: -0.5px;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Filter Bar */
+    .filters {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 768px) {
+      .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1200px) {
+      .filters { grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr 1fr; align-items: end; }
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .input, .select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--blue);
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 1120px) {
+      .workspace {
+        grid-template-columns: minmax(430px, 1.05fr) minmax(560px, 1.35fr);
+        align-items: start;
+      }
+    }
+
+    .panel {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .panel-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Screener Table */
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 700px;
+      overflow-y: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 12px;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #0f1420;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    thead th:hover { color: var(--text); }
+    tbody tr {
+      border-bottom: 1px solid rgba(36, 46, 69, 0.55);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    tbody tr:hover { background: var(--bg-hover); }
+    tbody tr.selected {
+      background: rgba(59, 130, 246, 0.14);
+      box-shadow: inset 3px 0 0 var(--blue);
+    }
+    tbody td {
+      padding: 9px 10px;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .mono { font-family: var(--mono); }
+    .coin-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .coin-sym {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 13px;
+    }
+    .coin-vol {
+      font-size: 10px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      letter-spacing: 0.2px;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(0, 200, 150, 0.28); }
+    .badge-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(255, 77, 106, 0.28); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245, 185, 66, 0.28); }
+    .badge-blue { background: var(--blue-bg); color: #7bb0ff; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .badge-purple { background: var(--purple-bg); color: #b79eff; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .badge-muted { background: #1a2130; color: var(--text-muted); border: 1px solid var(--border); }
+
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    /* Right Detail Area */
+    .detail-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .coin-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .coin-hero-left h2 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .coin-hero-price {
+      text-align: right;
+    }
+    .price-big {
+      font-size: 20px;
+      font-weight: 800;
+      font-family: var(--mono);
+    }
+    .price-chg {
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    /* Chart Box */
+    .chart-box {
+      background: #0a0d13;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      position: relative;
+    }
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .tf-group {
+      display: inline-flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .chart-canvas-wrap {
+      width: 100%;
+      height: 360px;
+      position: relative;
+    }
+    .chart-box.expanded {
+      position: fixed;
+      inset: 12px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.75);
+    }
+    .chart-box.expanded .chart-canvas-wrap {
+      flex: 1;
+      height: auto;
+      min-height: 320px;
+    }
+    @media (max-width: 640px) {
+      .chart-canvas-wrap { height: 280px; }
+    }
+    canvas#priceChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+    .chart-tooltip {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      pointer-events: none;
+      background: rgba(11, 14, 20, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 10.5px;
+      font-family: var(--mono);
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Recommendation Card */
+    .rec-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .rec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .rec-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 640px) {
+      .levels-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .level-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+    }
+    .level-box .lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      margin-bottom: 2px;
+    }
+    .level-box .val {
+      font-size: 13px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+    .level-box .note {
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .checklist {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    @media (min-width: 640px) {
+      .checklist { grid-template-columns: 1fr 1fr; }
+    }
+    .chk-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 12px;
+      background: rgba(11, 14, 20, 0.55);
+      border: 1px solid rgba(36, 46, 69, 0.7);
+      border-radius: 7px;
+      padding: 7px 9px;
+    }
+    .chk-icon { font-weight: 800; flex-shrink: 0; }
+
+    /* Multi-TF Table */
+    .mtf-table {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .mtf-table th, .mtf-table td {
+      padding: 8px 9px;
+      border-bottom: 1px solid rgba(36, 46, 69, 0.6);
+      text-align: left;
+    }
+    .mtf-table th {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      background: rgba(11, 14, 20, 0.6);
+    }
+
+    /* Strategy Guide Footer */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 14px;
+    }
+    @media (min-width: 768px) {
+      .guide-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .guide-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 12px;
+    }
+    .guide-card h4 {
+      font-size: 12px;
+      color: #7bb0ff;
+      margin-bottom: 4px;
+    }
+    .guide-card p { color: var(--text-muted); font-size: 11.5px; }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-dim);
+      padding: 6px 12px 24px;
+    }
+
+    /* Toggle switches */
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .toggle-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .score-bar {
+      width: 48px;
+      height: 5px;
+      border-radius: 999px;
+      background: #1d2538;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+    .score-bar > span {
+      display: block;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">Z</div>
+        <div>
+          <h1>ZAZAN mugi Halal</h1>
+          <p>Multi-TF Screener · MA21/MA34 · Wick Rejection Pullback · SL/TP Berbasis R</p>
+        </div>
+      </div>
+      <div class="actions">
+        <span class="status-pill" id="dataSourcePill">
+          <span class="dot demo" id="statusDot"></span>
+          <span id="statusText">Siap memindai OKX</span>
+        </span>
+        <select class="select" id="exchangeSelect" style="width:auto;" aria-label="Sumber data">
+          <option value="okx">OKX Spot API (50 Token)</option>
+          <option value="gate">Gate.io Spot API (50 Token)</option>
+          <option value="gate_futures">Gate.io Futures USDT-M (50 Token)</option>
+        </select>
+        <select class="select" id="presetSelect" style="width:auto;" aria-label="Kriteria Top">
+          <option value="combo">Gabungan (Vol + Gerak)</option>
+          <option value="volume">Volume Tertinggi</option>
+          <option value="mover">Gerak Harian Tertinggi</option>
+          <option value="liquidity">Likuiditas &amp; Range</option>
+        </select>
+        <select class="select" id="scanLimitSelect" style="width:auto;" aria-label="Jumlah token">
+          <option value="50" selected>50 Token</option>
+          <option value="100">100 Token</option>
+          <option value="200">200 Token</option>
+        </select>
+        <button class="btn" id="btnRefreshFiltered" title="Update ulang hanya token yang sedang difilter">
+          &#8635; Refresh Filter
+        </button>
+        <button class="btn btn-sm" id="btnSettings" title="Pengaturan kedalaman candle &amp; backtest" aria-label="Pengaturan">&#9881; Pengaturan</button>
+        <button class="btn btn-sm" id="btnInfo" title="Panduan strategi &amp; cara kerja" aria-label="Informasi strategi">&#8505; Info</button>
+        <button class="btn btn-primary" id="btnScan">
+          <span>&#9654;</span> Scan 50 Token
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="notice warn" id="modeNotice" style="display:none;"></div>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-top">
+        <span id="progressLabel">Memuat ticker &amp; filter likuiditas...</span>
+        <span class="mono" id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Token Ter-scan</div>
+        <div class="kpi-val" id="kpiTotal">0</div>
+        <div class="kpi-sub">Filter top likuiditas &amp; volatilitas</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Setup Valid (Buy)</div>
+        <div class="kpi-val pos" id="kpiBuy">0</div>
+        <div class="kpi-sub">MA21&gt;MA34 · Low tembus MA21, bodi di atas MA21</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Setup Valid (Sell)</div>
+        <div class="kpi-val neg" id="kpiSell">0</div>
+        <div class="kpi-sub">MA21&lt;MA34 · High tembus MA21, bodi di bawah MA21</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pro-Trend / Pullback</div>
+        <div class="kpi-val" id="kpiContext" style="color:#7bb0ff;">0 / 0</div>
+        <div class="kpi-sub">Searah bias MA HTF vs berlawanan</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Skor Strategi</div>
+        <div class="kpi-val" id="kpiScore" style="color:var(--amber);">0</div>
+        <div class="kpi-sub">Skala 0–100 (Makin ketat makin valid)</div>
+      </div>
+    </section>
+
+    <section class="filters">
+      <div class="field">
+        <label for="searchInput">Cari Token</label>
+        <input id="searchInput" class="input" type="text" placeholder="Contoh: BTC, ETH, SOL..." />
+      </div>
+      <div class="field">
+        <label for="minVolInput">Min. Volume 24j (USD)</label>
+        <select id="minVolInput" class="select">
+          <option value="0">Semua</option>
+          <option value="5000000">$5M+</option>
+          <option value="20000000" selected>$20M+</option>
+          <option value="50000000">$50M+</option>
+          <option value="100000000">$100M+</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="minMoveInput">Min. Gerak Harian (%)</label>
+        <select id="minMoveInput" class="select">
+          <option value="0">Semua</option>
+          <option value="1.5" selected>≥ 1.5%</option>
+          <option value="3">≥ 3.0%</option>
+          <option value="5">≥ 5.0%</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="signalFilter">Filter Sinyal</label>
+        <select id="signalFilter" class="select">
+          <option value="ALL">Semua Sinyal</option>
+          <option value="VALID">Hanya Setup Valid</option>
+          <option value="BUY">BUY (Bullish)</option>
+          <option value="SELL">SELL (Bearish)</option>
+          <option value="WATCH">WATCH / Trigger Baru Lewat</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="contextFilter">Konteks HTF</label>
+        <select id="contextFilter" class="select">
+          <option value="ALL">Semua Konteks</option>
+          <option value="PRO-TREND">Searah Bias HTF MA21/34</option>
+          <option value="PULLBACK">Berlawanan Bias HTF (Pullback)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sortSelect">Urutkan</label>
+        <select id="sortSelect" class="select">
+          <option value="score_desc">Skor Tertinggi</option>
+          <option value="vol_desc">Volume 24j Terbesar</option>
+          <option value="move_desc">Gerak Harian Terbesar</option>
+          <option value="rr_desc">R:R Tertinggi</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <!-- Left: Screener Table -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Hasil Screening Multi-TF</div>
+            <div class="panel-sub" id="tableCount">Menampilkan 0 token</div>
+          </div>
+          <span class="badge badge-muted">Klik baris untuk analisis lengkap</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort="symbol">Token / Vol 24j</th>
+                <th data-sort="price">Harga</th>
+                <th data-sort="changePct">24j %</th>
+                <th data-sort="signal">Sinyal</th>
+                <th data-sort="htfBias">HTF</th>
+                <th data-sort="rr">R:R</th>
+                <th data-sort="score">Skor</th>
+              </tr>
+            </thead>
+            <tbody id="screenerBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right: Chart + Recommendation -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Grafik &amp; Rekomendasi Strategi MA21/34 Multi-TF</div>
+          <div class="toggles">
+            <label class="toggle-lbl"><input type="checkbox" id="chkTrig" checked /> Trigger MA21/34</label>
+            <label class="toggle-lbl"><input type="checkbox" id="chkLevels" checked /> Entry/SL/TP</label>
+            <label class="toggle-lbl"><input type="checkbox" id="chkSMA" checked /> MA 21/34</label>
+            <label class="toggle-lbl"><input type="checkbox" id="chkFibFans" /> FibFans</label>
+            <label class="toggle-lbl"><input type="checkbox" id="chkPD" /> Prem/Disc</label>
+            <label class="toggle-lbl"><input type="checkbox" id="chkVM" checked /> VM+/-</label>
+          </div>
+        </div>
+
+        <div class="coin-hero">
+          <div class="coin-hero-left">
+              <h2 id="detSymbol">—</h2>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;" id="detBadges"></div>
+            </div>
+            <div class="coin-hero-price">
+              <div class="price-big" id="detPrice">—</div>
+              <div class="price-chg" id="detChange">—</div>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-toolbar">
+              <div class="tf-group" id="tfButtons">
+                <button class="btn-tab" data-tf="1D">1D</button>
+                <button class="btn-tab" data-tf="4H">4H</button>
+                <button class="btn-tab active" data-tf="1H">1H</button>
+                <button class="btn-tab" data-tf="15m">15m</button>
+                <button class="btn-tab" data-tf="5m">5m</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <select class="select" id="chartShowSelect" style="width:auto;padding:4px 8px;font-size:11px;" title="Jumlah candle yang ditampilkan di grafik (data historis tetap penuh)">
+                  <option value="0" selected>Tampilkan: Auto</option>
+                  <option value="50">50 candle</option>
+                  <option value="100">100 candle</option>
+                  <option value="150">150 candle</option>
+                  <option value="200">200 candle</option>
+                  <option value="300">300 candle</option>
+                  <option value="500">500 candle</option>
+                  <option value="2000">Semua candle</option>
+                </select>
+                <label class="toggle-lbl" style="font-size:11px;color:var(--text-muted);" title="Update chart token terpilih otomatis setiap 15 detik">
+                  <input type="checkbox" id="chkAutoRefresh" checked /> Live Chart <span id="chartDepthLabel" style="color:var(--text-dim);">(210 candle)</span>
+                </label>
+                <button class="btn btn-sm" id="btnRefreshChart" title="Update candle token ini sekarang">&#8635;</button>
+                <button class="btn btn-sm" id="btnClearManual" title="Hapus garis harga manual" style="display:none;">&#10005; Garis</button>
+                <button class="btn btn-sm" id="btnExpandChart" title="Perbesar / perkecil grafik">&#x26F6; Perbesar</button>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="swatch" style="background:#00bcd4;"></span>MA21</span>
+                <span class="legend-item"><span class="swatch" style="background:#8bc34a;"></span>MA34</span>
+                <span class="legend-item"><span style="color:#00c896;font-weight:800;">▲</span> BUY Trigger</span>
+                <span class="legend-item"><span style="color:#ff4d6a;font-weight:800;">▼</span> SELL Trigger</span>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="priceChart"></canvas>
+              <div class="chart-tooltip" id="chartTooltip">Arahkan kursor / sentuh grafik untuk melihat OHLC</div>
+            </div>
+          </div>
+
+          <div class="rec-card">
+            <div class="rec-head">
+              <div class="rec-title">Rekomendasi Trading Multi-TF</div>
+              <span class="badge badge-blue" id="detContextBadge">—</span>
+            </div>
+            <p id="detNarrative" style="font-size:12px;color:var(--text-muted);margin-bottom:10px;"></p>
+
+            <div class="levels-grid">
+              <div class="level-box">
+                <div class="lbl">Entry (Close Trigger)</div>
+                <div class="val" id="detEntry">—</div>
+                <div class="note">Close candle rejection MA21</div>
+              </div>
+              <div class="level-box">
+                <div class="lbl">Stop Loss (SL)</div>
+                <div class="val neg" id="detSL">—</div>
+                <div class="note">Di luar kaki candle trigger</div>
+              </div>
+              <div class="level-box">
+                <div class="lbl">TP1 (1R)</div>
+                <div class="val pos" id="detTP1">—</div>
+                <div class="note">1× jarak Entry ke SL</div>
+              </div>
+              <div class="level-box">
+                <div class="lbl">TP2 (2R)</div>
+                <div class="val" id="detTP2" style="color:var(--amber);">—</div>
+                <div class="note" id="detRR">R:R: —</div>
+              </div>
+            </div>
+
+
+            <div class="checklist" id="detChecklist"></div>
+          </div>
+
+          <div class="rec-card" style="padding:0;overflow:hidden;">
+            <div class="panel-header" style="border-bottom:1px solid var(--border);">
+              <div>
+                <div class="panel-title">Backtest Historis (Tanpa Lookahead)</div>
+                <div class="panel-sub" id="btSub">Uji trigger MA21/34 Wick Rejection pada TF terpilih</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="badge badge-muted">SL Low/High Trigger · TP 2R</span>
+                <button class="btn btn-sm btn-primary" id="btnRunBacktest">&#9654; Jalankan Backtest</button>
+              </div>
+            </div>
+            <div style="padding:12px 14px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;" id="btStats">
+              <div class="level-box"><div class="lbl">Total Trade</div><div class="val" id="btTotal">—</div></div>
+              <div class="level-box"><div class="lbl">Win Rate</div><div class="val pos" id="btWinRate">—</div></div>
+              <div class="level-box"><div class="lbl">Win / Loss</div><div class="val" id="btWL">—</div></div>
+              <div class="level-box"><div class="lbl">Net Result (R)</div><div class="val" id="btNetR" style="color:var(--amber);">—</div></div>
+            </div>
+            <div id="btReplayBar" style="display:none;padding:8px 14px;border-bottom:1px solid var(--border);background:rgba(11,14,20,0.45);align-items:center;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm" id="btPrev">&#9664; Mundur</button>
+              <button class="btn btn-sm" id="btNext">Maju &#9654;</button>
+              <input type="range" id="btSlider" min="30" max="1000" value="300" style="flex:1;min-width:120px;accent-color:var(--green);" />
+              <span class="mono" id="btCursorLabel" style="font-size:11px;color:var(--text-muted);">Bar —</span>
+              <button class="btn btn-sm" id="btResetLive" title="Kembali ke chart live">Live</button>
+            </div>
+            <div style="overflow-x:auto;max-height:220px;overflow-y:auto;">
+              <table class="mtf-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Arah</th>
+                    <th>Entry</th>
+                    <th>SL</th>
+                    <th>TP (2R)</th>
+                    <th>R:R</th>
+                    <th>Hasil</th>
+                  </tr>
+                </thead>
+                <tbody id="btBody">
+                  <tr><td colspan="7" style="color:var(--text-dim);text-align:center;">Klik "Jalankan Backtest" untuk menguji token &amp; TF terpilih.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="rec-card" style="padding:0;overflow:hidden;">
+            <div class="panel-header" style="border-bottom:1px solid var(--border);">
+              <div class="panel-title">Analisis Multi-Timeframe (Top-Down)</div>
+              <div class="panel-sub">1D → 4H → 1H → 15m → 5m</div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="mtf-table">
+                <thead>
+                  <tr>
+                    <th>TF</th>
+                    <th>Bias MA21/34</th>
+                    <th>Trigger (Closed)</th>
+                    <th>MA21</th>
+                    <th>MA34</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="mtfBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+    </section>
+
+    <section class="panel" style="margin-top:16px;">
+      <div class="guide-grid">
+        <div class="guide-card">
+          <h4>1. Bias MA 21/34</h4>
+          <p>MA21 di atas MA34 = bias bullish, MA21 di bawah MA34 = bias bearish. Sinyal hanya diambil searah bias timeframe tersebut.</p>
+        </div>
+        <div class="guide-card">
+          <h4>2. Trigger Wick Rejection</h4>
+          <p>BUY: kaki bawah menembus MA21 tetapi bodi tetap di atas MA21. SELL: kaki atas menembus MA21 tetapi bodi tetap di bawah MA21.</p>
+        </div>
+        <div class="guide-card">
+          <h4>3. SL &amp; TP Berbasis R</h4>
+          <p>Entry di close candle trigger. SL di luar kaki candle trigger, TP1 di 1R dan TP2 di 2R.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="disclaimer">
+      Disclaimer: ZAZAN mugi Halal adalah alat analisis &amp; screening market berbasis strategi MA21/34 Wick Rejection. Bukan nasihat keuangan. Trading kripto memiliki risiko tinggi — selalu lakukan verifikasi mandiri dan kelola risiko Anda.
+    </div>
+  </main>
+
+  <div id="settingsModal" style="display:none;position:fixed;inset:0;z-index:210;background:rgba(5,8,14,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;">
+    <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;max-width:520px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,0.7);">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">&#9881; Pengaturan</div>
+          <div class="panel-sub">Kedalaman data historis &amp; biaya backtest</div>
+        </div>
+        <button class="btn btn-sm" id="btnCloseSettings">&#10005; Tutup</button>
+      </div>
+      <div style="padding:14px 16px;font-size:12.5px;color:var(--text-muted);display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <div style="color:var(--text);font-weight:600;margin-bottom:4px;">Kedalaman Candle Backtest</div>
+          <select id="setBtCandles" class="select" style="width:100%;">
+            <option value="300">300 candle (cepat)</option>
+            <option value="500">500 candle</option>
+            <option value="1000">1000 candle (maksimal)</option>
+          </select>
+          <div style="margin-top:4px;font-size:11px;color:var(--text-dim);">Jumlah candle historis yang ditarik untuk replay backtest. OKX &amp; Gate.io di-paginasi otomatis, jadi 1000 candle tetap terpenuhi.</div>
+        </div>
+        <div>
+          <div style="color:var(--text);font-weight:600;margin-bottom:4px;">Kedalaman Candle Chart &amp; Scan Ulang</div>
+          <select id="setChartCandles" class="select" style="width:100%;">
+            <option value="210">210 candle (standar, SMA 200 aman)</option>
+            <option value="300">300 candle</option>
+            <option value="500">500 candle</option>
+            <option value="1000">1000 candle</option>
+          </select>
+          <div style="margin-top:4px;font-size:11px;color:var(--text-dim);">Dipakai grafik live, refresh token, dan MA 21/34. Semakin dalam, semakin lambat load.</div>
+        </div>
+        <div>
+          <div style="color:var(--text);font-weight:600;margin-bottom:4px;">Candle Ditampilkan di Grafik</div>
+          <select id="setChartShow" class="select" style="width:100%;">
+            <option value="0">Auto (pas lebar grafik)</option>
+            <option value="50">50 candle</option>
+            <option value="100">100 candle</option>
+            <option value="150">150 candle</option>
+            <option value="200">200 candle</option>
+            <option value="300">300 candle</option>
+            <option value="500">500 candle</option>
+            <option value="2000">Semua candle</option>
+          </select>
+          <div style="margin-top:4px;font-size:11px;color:var(--text-dim);">Hanya lebar tampilan yang berubah — data tetap ditarik penuh (MA21/MA34 tetap akurat). Bisa juga scroll untuk zoom &amp; drag untuk geser.</div>
+        </div>
+        <div>
+          <div style="color:var(--text);font-weight:600;margin-bottom:4px;">Biaya / Fee per Trade (R)</div>
+          <select id="setBtFee" class="select" style="width:100%;">
+            <option value="0">0.00R (tanpa fee)</option>
+            <option value="0.04">0.04R (fee rendah)</option>
+            <option value="0.08">0.08R (standar spot)</option>
+            <option value="0.12">0.12R (futures agresif)</option>
+          </select>
+          <div style="margin-top:4px;font-size:11px;color:var(--text-dim);">Dikurangkan dari hasil setiap trade pada kolom R backtest agar Net Result realistis.</div>
+        </div>
+        <div>
+          <div style="color:var(--text);font-weight:600;margin-bottom:4px;">Minimal R:R untuk Entry</div>
+          <select id="setBtMinRR" class="select" style="width:100%;">
+            <option value="0.25">0.25R (longgar)</option>
+            <option value="0.5">0.50R (disarankan)</option>
+            <option value="1">1.00R (konservatif)</option>
+          </select>
+          <div style="margin-top:4px;font-size:11px;color:var(--text-dim);">Sinyal dengan R:R di bawah nilai ini dilewati oleh backtest.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="btnSettingsReset">&#8635; Reset Default</button>
+          <button class="btn btn-sm btn-primary" id="btnSettingsApply">&#10003; Simpan &amp; Terapkan</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-dim);">Disimpan otomatis di browser (localStorage), tetap ada setelah halaman ditutup.</div>
+      </div>
+    </div>
+  </div>
+  <div id="infoModal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(5,8,14,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;">
+    <div style="background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;max-width:560px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,0.7);">
+      <div class="panel-header">
+        <div class="panel-title">&#8505; Strategi &amp; Cara Kerja — ZAZAN mugi Halal</div>
+        <button class="btn btn-sm" id="btnCloseInfo">&#10005; Tutup</button>
+      </div>
+      <div style="padding:14px 16px;font-size:12.5px;color:var(--text-muted);display:flex;flex-direction:column;gap:10px;">
+        <div><strong style="color:var(--text);">1. Bias MA21/34 (Multi-TF)</strong><br/>Weapon utama memakai <strong>MA21 vs MA34</strong>: MA21 di atas MA34 = bias bullish, MA21 di bawah MA34 = bias bearish. 1D &amp; 4H menjadi konteks HTF; 1H, 15m, dan 5m dipakai sebagai timeframe trigger berdasarkan candle terakhir yang sudah close.</div>
+        <div><strong style="color:var(--text);">2. Trigger Wick Rejection</strong><br/><strong>BUY:</strong> MA21 &gt; MA34, kaki bawah (<code>Low</code>) menembus MA21, tetapi bodi candle (<code>Open</code> &amp; <code>Close</code>) tetap di atas MA21 dan <code>Close &gt; Open</code>.<br/><strong>SELL:</strong> MA21 &lt; MA34, kaki atas (<code>High</code>) menembus MA21, tetapi bodi candle tetap di bawah MA21 dan <code>Close &lt; Open</code>. Status <em>WATCH</em> = trigger muncul di 1–3 candle closed terakhir tetapi sudah lewat.</div>
+        <div><strong style="color:var(--text);">3. Entry, SL &amp; TP</strong><br/><strong>Entry</strong> berada di close candle trigger. <strong>SL</strong> ditempatkan di luar kaki candle trigger (di bawah <code>Low</code> untuk BUY, di atas <code>High</code> untuk SELL). <strong>TP1</strong> pada 1R dan <strong>TP2</strong> pada 2R dari jarak Entry ke SL.</div>
+        <div><strong style="color:var(--text);">4. Filter Kualitas Tinggi (A+)</strong><br/>Lencana <strong>A+</strong> hanya muncul bila: sinyal trigger valid (BUY/SELL) + <strong>PRO-TREND</strong> terhadap bias HTF MA21/34 + <strong>Skor ≥ 75</strong> + rencana <strong>R:R ≥ 1.0R</strong>.</div>
+        <div><strong style="color:var(--text);">5. Grafik &amp; Backtest</strong><br/>Toggle <em>MA 21/34</em>, <em>Trigger MA21/34</em>, <em>FibFans</em>, <em>Prem/Disc (EQ 0.5)</em>, dan <em>VM+/-</em> tersedia di atas grafik. Klik grafik untuk garis <strong>MANUAL</strong>. Zoom dengan scroll, geser dengan drag, dobel klik untuk kembali ke candle terbaru. Kedalaman historis diatur di <strong>⚙ Pengaturan</strong>. Backtest memakai logika trigger yang sama persis tanpa lookahead.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      // ============================================================
+      // STATE
+      // ============================================================
+      const state = {
+        allTokens: [],
+        filteredTokens: [],
+        selectedSymbol: null,
+        selectedTF: '1H',
+        sortKey: 'score',
+        sortDir: 'desc',
+        isScanning: false,
+        settings: (() => {
+          const D = { btCandles: 300, chartCandles: 210, btFee: 0.08, btMinRR: 0.5, liveSec: 15, chartShow: 0 };
+          try { return Object.assign(D, JSON.parse(localStorage.getItem('zazan_settings_v1') || '{}')); }
+          catch (e) { return D; }
+        })()
+      };
+
+      function saveSettings() {
+        try { localStorage.setItem('zazan_settings_v1', JSON.stringify(state.settings)); } catch (e) {}
+      }
+      // Kedalaman candle historis yang dipakai chart & scan ulang 1 token
+      function chartLimit() { return Math.min(1000, Math.max(60, Number(state.settings.chartCandles) || 210)); }
+      // Kedalaman candle historis yang dipakai backtest
+      function btLimit() { return Math.min(1000, Math.max(60, Number(state.settings.btCandles) || 300)); }
+      function feePct() { return Math.max(0, Math.min(2, Number(state.settings.btFee))); }
+
+      const DOM = {
+        exchangeSelect: document.getElementById('exchangeSelect'),
+        presetSelect: document.getElementById('presetSelect'),
+        scanLimitSelect: document.getElementById('scanLimitSelect'),
+        btnScan: document.getElementById('btnScan'),
+        btnRefreshFiltered: document.getElementById('btnRefreshFiltered'),
+        btnRefreshChart: document.getElementById('btnRefreshChart'),
+        chkAutoRefresh: document.getElementById('chkAutoRefresh'),
+        statusDot: document.getElementById('statusDot'),
+        statusText: document.getElementById('statusText'),
+        modeNotice: document.getElementById('modeNotice'),
+        progressWrap: document.getElementById('progressWrap'),
+        progressLabel: document.getElementById('progressLabel'),
+        progressPct: document.getElementById('progressPct'),
+        progressFill: document.getElementById('progressFill'),
+        kpiTotal: document.getElementById('kpiTotal'),
+        kpiBuy: document.getElementById('kpiBuy'),
+        kpiSell: document.getElementById('kpiSell'),
+        kpiContext: document.getElementById('kpiContext'),
+        kpiScore: document.getElementById('kpiScore'),
+        searchInput: document.getElementById('searchInput'),
+        minVolInput: document.getElementById('minVolInput'),
+        minMoveInput: document.getElementById('minMoveInput'),
+        signalFilter: document.getElementById('signalFilter'),
+        contextFilter: document.getElementById('contextFilter'),
+        sortSelect: document.getElementById('sortSelect'),
+        tableCount: document.getElementById('tableCount'),
+        screenerBody: document.getElementById('screenerBody'),
+        detSymbol: document.getElementById('detSymbol'),
+        detBadges: document.getElementById('detBadges'),
+        detPrice: document.getElementById('detPrice'),
+        detChange: document.getElementById('detChange'),
+        detContextBadge: document.getElementById('detContextBadge'),
+        detNarrative: document.getElementById('detNarrative'),
+        detEntry: document.getElementById('detEntry'),
+        detSL: document.getElementById('detSL'),
+        detTP1: document.getElementById('detTP1'),
+        detTP2: document.getElementById('detTP2'),
+        detRR: document.getElementById('detRR'),
+        detChecklist: document.getElementById('detChecklist'),
+        mtfBody: document.getElementById('mtfBody'),
+        btnRunBacktest: document.getElementById('btnRunBacktest'),
+        btSub: document.getElementById('btSub'),
+        btTotal: document.getElementById('btTotal'),
+        btWinRate: document.getElementById('btWinRate'),
+        btWL: document.getElementById('btWL'),
+        btNetR: document.getElementById('btNetR'),
+        btBody: document.getElementById('btBody'),
+        btReplayBar: document.getElementById('btReplayBar'),
+        btPrev: document.getElementById('btPrev'),
+        btNext: document.getElementById('btNext'),
+        btSlider: document.getElementById('btSlider'),
+        btCursorLabel: document.getElementById('btCursorLabel'),
+        btResetLive: document.getElementById('btResetLive'),
+        tfButtons: document.getElementById('tfButtons'),
+        chkTrig: document.getElementById('chkTrig'),
+        chkLevels: document.getElementById('chkLevels'),
+        chkSMA: document.getElementById('chkSMA'),
+        chkFibFans: document.getElementById('chkFibFans'),
+        chkPD: document.getElementById('chkPD'),
+        chkVM: document.getElementById('chkVM'),
+        btnExpandChart: document.getElementById('btnExpandChart'),
+        btnClearManual: document.getElementById('btnClearManual'),
+        chartShowSelect: document.getElementById('chartShowSelect'),
+        canvas: document.getElementById('priceChart'),
+        tooltip: document.getElementById('chartTooltip')
+      };
+
+      // ============================================================
+      // FORMATTERS
+      // ============================================================
+      function fmtPrice(p) {
+        if (p == null || isNaN(p)) return '—';
+        if (p >= 1000) return '$' + p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (p >= 1) return '$' + p.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 4 });
+        if (p >= 0.01) return '$' + p.toFixed(5);
+        return '$' + p.toFixed(7);
+      }
+
+      function fmtVol(v) {
+        if (v >= 1e9) return '$' + (v / 1e9).toFixed(2) + 'B';
+        if (v >= 1e6) return '$' + (v / 1e6).toFixed(1) + 'M';
+        if (v >= 1e3) return '$' + (v / 1e3).toFixed(0) + 'K';
+        return '$' + v.toFixed(0);
+      }
+
+      function setProgress(pct, label) {
+        DOM.progressWrap.classList.add('show');
+        DOM.progressFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+        DOM.progressPct.textContent = `${Math.round(pct)}%`;
+        DOM.progressLabel.textContent = label;
+      }
+
+      function hideProgress() {
+        setTimeout(() => DOM.progressWrap.classList.remove('show'), 400);
+      }
+
+      function setStatus(mode, text) {
+        state.mode = mode;
+        DOM.statusDot.className = 'dot ' + (mode === 'live' ? 'live' : 'demo');
+        DOM.statusText.textContent = text;
+      }
+
+      function showNotice(html, isWarn = false) {
+        DOM.modeNotice.innerHTML = html;
+        DOM.modeNotice.className = 'notice' + (isWarn ? ' warn' : '');
+        DOM.modeNotice.style.display = 'flex';
+      }
+
+      // ============================================================
+      // MA21/34 WICK REJECTION ENGINE
+      // Bias: MA21 > MA34 = bullish, MA21 < MA34 = bearish
+      // BUY : Low < MA21, Open > MA21, Close > MA21, Close > Open
+      // SELL: High > MA21, Open < MA21, Close < MA21, Close < Open
+      // ============================================================
+      function smaAt(candles, idx, len) {
+        if (!candles || idx < len - 1 || idx >= candles.length) return null;
+        let sum = 0;
+        for (let i = idx - len + 1; i <= idx; i++) sum += candles[i].c;
+        return sum / len;
+      }
+
+      function maStrategyAt(candles, idx) {
+        const empty = {
+          ma21: null, ma34: null, maSpreadPct: 0, bias: 'RANGE', trigger: null,
+          wickCrossBull: false, wickCrossBear: false, bodyAboveMA21: false, bodyBelowMA21: false
+        };
+        if (!candles || idx < 33 || idx >= candles.length) return empty;
+        const c = candles[idx];
+        const ma21 = smaAt(candles, idx, 21);
+        const ma34 = smaAt(candles, idx, 34);
+        if (ma21 == null || ma34 == null) return empty;
+
+        const bullishBias = ma21 > ma34;
+        const bearishBias = ma21 < ma34;
+        const bodyAboveMA21 = c.o > ma21 && c.c > ma21;
+        const bodyBelowMA21 = c.o < ma21 && c.c < ma21;
+        const wickCrossBull = c.l < ma21;
+        const wickCrossBear = c.h > ma21;
+
+        const buyTrigger = bullishBias && wickCrossBull && bodyAboveMA21 && c.c > c.o;
+        const sellTrigger = bearishBias && wickCrossBear && bodyBelowMA21 && c.c < c.o;
+
+        return {
+          ma21, ma34,
+          maSpreadPct: ma34 !== 0 ? ((ma21 - ma34) / ma34) * 100 : 0,
+          bias: bullishBias ? 'BULLISH' : (bearishBias ? 'BEARISH' : 'RANGE'),
+          trigger: buyTrigger ? 'BUY' : (sellTrigger ? 'SELL' : null),
+          wickCrossBull, wickCrossBear, bodyAboveMA21, bodyBelowMA21
+        };
+      }
+
+      function analyzeTimeframe(candles, tfName) {
+        // candles: [{t, o, h, l, c, v}] oldest -> newest.
+        // Candle terakhir dari API dianggap masih forming, jadi sinyal live memakai candle closed terakhir (n-2).
+        const empty = {
+          tf: tfName, bias: 'RANGE', ma21: null, ma34: null, maSpreadPct: 0,
+          lastClosedIdx: -1, trigger: null, triggerIdx: -1,
+          lastBuyIdx: -1, lastSellIdx: -1, lastTrigger: null, lastTriggerIdx: -1, lastTriggerAge: null,
+          recentTrigger: null, recentTriggerAge: null, candles: candles || []
+        };
+        if (!candles || candles.length < 35) return empty;
+
+        const n = candles.length;
+        const lastClosedIdx = n - 2;
+        const cur = maStrategyAt(candles, lastClosedIdx);
+
+        let lastBuyIdx = -1, lastSellIdx = -1;
+        for (let i = Math.max(33, lastClosedIdx - 39); i <= lastClosedIdx; i++) {
+          const s = maStrategyAt(candles, i);
+          if (s.trigger === 'BUY') lastBuyIdx = i;
+          if (s.trigger === 'SELL') lastSellIdx = i;
+        }
+        const lastTriggerIdx = Math.max(lastBuyIdx, lastSellIdx);
+        const lastTrigger = lastTriggerIdx < 0 ? null : (lastBuyIdx > lastSellIdx ? 'BUY' : 'SELL');
+        const lastTriggerAge = lastTrigger ? (lastClosedIdx - lastTriggerIdx) : null;
+        const recentTrigger = (lastTriggerAge != null && lastTriggerAge >= 1 && lastTriggerAge <= 3) ? lastTrigger : null;
+
+        return {
+          ...empty,
+          bias: cur.bias, ma21: cur.ma21, ma34: cur.ma34, maSpreadPct: cur.maSpreadPct,
+          lastClosedIdx,
+          trigger: cur.trigger, triggerIdx: cur.trigger ? lastClosedIdx : -1,
+          lastBuyIdx, lastSellIdx, lastTrigger, lastTriggerIdx, lastTriggerAge,
+          recentTrigger, recentTriggerAge: recentTrigger ? lastTriggerAge : null,
+          candles
+        };
+      }
+
+      function buildTokenEvaluation(base, mtf) {
+        const d1 = mtf['1D'];
+        const h4 = mtf['4H'];
+        const h1 = mtf['1H'];
+        const m15 = mtf['15m'];
+        const emptyTF = {
+          bias: 'RANGE', ma21: null, ma34: null, maSpreadPct: 0,
+          trigger: null, triggerIdx: -1, recentTrigger: null, recentTriggerAge: null,
+          lastTrigger: null, lastTriggerAge: null, candles: []
+        };
+        const m5 = mtf['5m'] || emptyTF;
+
+        // HTF bias dari MA21 vs MA34: 1D sebagai acuan utama, 4H sebagai fallback saat 1D netral.
+        let htfBias = 'RANGE';
+        if (d1.bias === 'BULLISH' || (d1.bias === 'RANGE' && h4.bias === 'BULLISH')) htfBias = 'BULLISH';
+        else if (d1.bias === 'BEARISH' || (d1.bias === 'RANGE' && h4.bias === 'BEARISH')) htfBias = 'BEARISH';
+
+        // Trigger hanya dari last closed candle. Urutan prioritas: 1H -> 15m -> 5m.
+        const tfOrder = [['1H', h1], ['15m', m15], ['5m', m5]];
+        let signal = 'WAIT';
+        let triggerTfName = null, triggerTf = null, triggerIdx = -1, triggerAge = null;
+
+        for (const [tfName, tf] of tfOrder) {
+          if (tf.trigger === 'BUY' || tf.trigger === 'SELL') {
+            signal = tf.trigger;
+            triggerTfName = tfName; triggerTf = tf; triggerIdx = tf.triggerIdx; triggerAge = 0;
+            break;
+          }
+        }
+
+        if (!triggerTf) {
+          let best = null;
+          tfOrder.forEach(([tfName, tf], order) => {
+            if (!tf.recentTrigger) return;
+            const cand = { tfName, tf, idx: tf.lastTriggerIdx, age: tf.recentTriggerAge, order, dir: tf.recentTrigger };
+            if (!best || cand.age < best.age || (cand.age === best.age && cand.order < best.order)) best = cand;
+          });
+          if (best) {
+            signal = best.dir === 'BUY' ? 'WATCH_BUY' : 'WATCH_SELL';
+            triggerTfName = best.tfName; triggerTf = best.tf; triggerIdx = best.idx; triggerAge = best.age;
+          }
+        }
+
+        const dirBias =
+          (signal === 'BUY' || signal === 'WATCH_BUY') ? 'BULLISH' :
+          (signal === 'SELL' || signal === 'WATCH_SELL') ? 'BEARISH' : 'RANGE';
+
+        let context = 'NEUTRAL';
+        if (dirBias !== 'RANGE') context = (htfBias === dirBias) ? 'PRO-TREND' : 'PULLBACK';
+
+        // Scoring (0-100): trigger aktif paling besar, lalu keselarasan HTF dan lebar spread MA.
+        let score = 30;
+        if (signal === 'BUY' || signal === 'SELL') score += 28;
+        else if (signal.startsWith('WATCH')) score += 12;
+        if (context === 'PRO-TREND') score += 16;
+        if (dirBias !== 'RANGE') {
+          const alignment = [d1, h4, h1, m15, m5].filter(tf => tf.bias === dirBias).length;
+          score += Math.min(10, alignment * 2);
+        }
+        const refSpreadTf = triggerTf || h1 || m15;
+        score += Math.min(8, Math.floor(Math.abs(refSpreadTf.maSpreadPct || 0) * 10));
+        if (signal === 'BUY' || signal === 'SELL') {
+          if (triggerTfName === '1H') score += 4;
+          else if (triggerTfName === '15m') score += 3;
+          else if (triggerTfName === '5m') score += 1;
+        }
+        score = Math.min(98, Math.max(15, score));
+
+        // Entry/SL/TP hanya untuk trigger yang masih aktif di last closed candle.
+        const price = base.price;
+        let entry = null, sl = null, tp1 = null, tp2 = null, rr1 = null, rr2 = null, rr = 0;
+        if ((signal === 'BUY' || signal === 'SELL') && triggerTf && triggerIdx >= 0) {
+          const tc = triggerTf.candles[triggerIdx];
+          entry = tc.c;
+          if (signal === 'BUY') {
+            sl = tc.l;
+            const risk = entry - sl;
+            if (risk > 0) {
+              tp1 = entry + risk;
+              const tp2Raw = entry + 2 * risk;
+              tp2 = tp2Raw > 0 ? tp2Raw : null;
+              rr1 = 1; rr2 = tp2 ? 2 : null; rr = rr2 ?? rr1 ?? 0;
+            }
+          } else {
+            sl = tc.h;
+            const risk = sl - entry;
+            if (risk > 0) {
+              tp1 = entry - risk;
+              const tp2Raw = entry - 2 * risk;
+              tp2 = tp2Raw > 0 ? tp2Raw : null;
+              rr1 = 1; rr2 = tp2 ? 2 : null; rr = rr2 ?? rr1 ?? 0;
+            }
+          }
+        }
+
+        // Narrative
+        const tfLabel = triggerTfName || '1H/15m/5m';
+        let narrative = '';
+        if (signal === 'BUY') {
+          narrative = `Setup BUY aktif di ${tfLabel}: MA21 berada di atas MA34, kaki bawah candle terakhir yang sudah close menembus MA21, tetapi bodi candle tetap di atas MA21. ${context === 'PRO-TREND' ? 'Arah ini juga searah bias HTF MA21/34.' : 'Catatan: arah ini berlawanan/range terhadap HTF, jadi perlakukan sebagai pullback/counter-HTF.'} Entry memakai close candle trigger, SL di bawah Low trigger, TP1 di 1R dan TP2 di 2R.`;
+        } else if (signal === 'SELL') {
+          narrative = `Setup SELL aktif di ${tfLabel}: MA21 berada di bawah MA34, kaki atas candle terakhir yang sudah close menembus MA21, tetapi bodi candle tetap di bawah MA21. ${context === 'PRO-TREND' ? 'Arah ini juga searah bias HTF MA21/34.' : 'Catatan: arah ini berlawanan/range terhadap HTF, jadi perlakukan sebagai pullback/counter-HTF.'} Entry memakai close candle trigger, SL di atas High trigger, TP1 di 1R dan TP2 di 2R.`;
+        } else if (signal.startsWith('WATCH')) {
+          narrative = `Trigger ${signal === 'WATCH_BUY' ? 'BUY' : 'SELL'} di ${tfLabel} muncul ${triggerAge} candle closed lalu dan sudah lewat. Jangan entry hanya dari trigger lama — tunggu candle rejection MA21 baru yang close dengan pola yang sama.`;
+        } else {
+          narrative = `Belum ada trigger MA21/34 pada last closed candle 1H/15m/5m. Untuk BUY tunggu MA21>MA34, Low menembus MA21, lalu Open & Close tetap di atas MA21. Untuk SELL tunggu kebalikannya.`;
+        }
+
+        const isCurrentTrigger = signal === 'BUY' || signal === 'SELL';
+        const localBiasOk = dirBias !== 'RANGE'
+          ? (triggerTf ? triggerTf.bias === dirBias : (h1.bias === dirBias || m15.bias === dirBias))
+          : false;
+        const checklist = [
+          { ok: htfBias !== 'RANGE', text: `Bias HTF MA21/34 jelas (${htfBias})` },
+          { ok: localBiasOk, text: `Bias lokal searah sinyal: MA21 ${dirBias === 'BULLISH' ? 'di atas' : (dirBias === 'BEARISH' ? 'di bawah' : '—')} MA34${triggerTfName ? ` di ${triggerTfName}` : ''}` },
+          { ok: isCurrentTrigger, text: isCurrentTrigger ? `Trigger ${signal} aktif pada last closed candle ${tfLabel}` : (signal.startsWith('WATCH') ? 'Trigger terakhir sudah lewat; tunggu rejection baru' : 'Belum ada trigger rejection di last closed candle') },
+          { ok: isCurrentTrigger, text: `Kaki menembus MA21 tetapi bodi (${signal === 'SELL' ? 'Open & Close' : 'Open & Close'}) tetap di sisi yang benar` },
+          { ok: context === 'PRO-TREND', text: `Searah bias HTF (${context})` },
+          { ok: rr >= 1.0, text: `Rencana R:R ${rr.toFixed(2)}R (TP1 1R · TP2 2R)` }
+        ];
+
+        return {
+          ...base,
+          htfBias, signal, context, score,
+          entry, sl, tp1, tp2, rr, rr1, rr2,
+          triggerTfName, triggerIdx, triggerAge,
+          narrative, checklist, mtf
+        };
+      }
+
+      // ============================================================
+      // LIVE API FETCHERS (OKX & GATE.IO)
+      // ============================================================
+      function sortTop50Candidates(list) {
+        const preset = DOM.presetSelect ? DOM.presetSelect.value : 'combo';
+        return list.sort((a, b) => {
+          if (preset === 'volume') return b.vol24h - a.vol24h;
+          if (preset === 'mover') return Math.abs(b.changePct) - Math.abs(a.changePct);
+          if (preset === 'liquidity') return (b.vol24h * (1 + b.rangePct / 10)) - (a.vol24h * (1 + a.rangePct / 10));
+          return (b.vol24h * (1 + Math.abs(b.changePct) / 10)) - (a.vol24h * (1 + Math.abs(a.changePct) / 10));
+        }).slice(0, Number(DOM.scanLimitSelect?.value || 50));
+      }
+
+      async function fetchWithTimeout(url, ms = 9000) {
+        const ctrl = new AbortController();
+        const id = setTimeout(() => ctrl.abort(), ms);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } finally {
+          clearTimeout(id);
+        }
+      }
+
+      // OKX membatasi 300 candle / request -> paginasi otomatis (candles -> history-candles)
+      async function fetchOKXCandles(instId, bar, limit = 60) {
+        const want = Math.max(1, Number(limit) || 60);
+        const raw = [];
+        let after = null, guard = 0;
+        while (raw.length < want && guard++ < 12) {
+          const size = Math.min(300, want - raw.length);
+          const ep = after === null ? 'candles' : 'history-candles';
+          let url = `https://www.okx.com/api/v5/market/${ep}?instId=${encodeURIComponent(instId)}&bar=${bar}&limit=${size}`;
+          if (after !== null) url += `&after=${after}`;
+          const json = await fetchWithTimeout(url, 8000);
+          const rows = json?.data || [];
+          if (!rows.length) break;
+          raw.push(...rows);
+          if (rows.length < size) break;
+          after = rows[rows.length - 1][0];
+        }
+        const dedup = new Map();
+        raw.forEach(r => dedup.set(String(r[0]), r));
+        return [...dedup.values()]
+          .sort((a, b) => Number(a[0]) - Number(b[0]))
+          .slice(-want)
+          .map(r => ({ t: Number(r[0]), o: Number(r[1]), h: Number(r[2]), l: Number(r[3]), c: Number(r[4]), v: Number(r[5]) }));
+      }
+
+      async function scanOKXLive() {
+        setProgress(5, 'Mengambil seluruh ticker Spot dari OKX...');
+        const json = await fetchWithTimeout('https://www.okx.com/api/v5/market/tickers?instType=SPOT', 10000);
+        const raw = (json?.data || []).filter(t => t.instId.endsWith('-USDT'));
+
+        // Pre-filter liquidity & daily movement
+        const candidates = raw.map(t => {
+          const last = Number(t.last);
+          const open24 = Number(t.open24h) || last;
+          const high24 = Number(t.high24h) || last;
+          const low24 = Number(t.low24h) || last;
+          const vol24h = Number(t.volCcy24h) || 0;
+          const changePct = open24 > 0 ? ((last - open24) / open24) * 100 : 0;
+          const rangePct = low24 > 0 ? ((high24 - low24) / low24) * 100 : 0;
+          return { symbol: t.instId, price: last, vol24h, changePct, rangePct };
+        })
+        .filter(x => x.vol24h > 1000000 && x.price > 0);
+        const top50OKX = sortTop50Candidates(candidates);
+        candidates.length = 0; candidates.push(...top50OKX);
+
+        if (!candidates.length) throw new Error('Data ticker OKX kosong');
+
+        const results = [];
+        const batchSize = 5;
+        for (let i = 0; i < candidates.length; i += batchSize) {
+          const batch = candidates.slice(i, i + batchSize);
+          const done = Math.min(candidates.length, i + batch.length);
+          setProgress(10 + (done / candidates.length) * 85, `Menganalisis Multi-TF (${done}/${candidates.length}): ${batch.map(b => b.symbol.replace('-USDT','')).join(', ')}...`);
+          const batchRes = await Promise.all(batch.map(async (item) => {
+            try {
+              const [c1D, c4H, c1H, c15, c5] = await Promise.all([
+                fetchOKXCandles(item.symbol, '1D', 50),
+                fetchOKXCandles(item.symbol, '4H', 55),
+                fetchOKXCandles(item.symbol, '1H', 55),
+                fetchOKXCandles(item.symbol, '15m', 55),
+                fetchOKXCandles(item.symbol, '5m', 55)
+              ]);
+              return buildTokenEvaluation(item, {
+                '1D': analyzeTimeframe(c1D, '1D'),
+                '4H': analyzeTimeframe(c4H, '4H'),
+                '1H': analyzeTimeframe(c1H, '1H'),
+                '15m': analyzeTimeframe(c15, '15m'),
+                '5m': analyzeTimeframe(c5, '5m')
+              });
+            } catch {
+              return null;
+            }
+          }));
+          results.push(...batchRes.filter(Boolean));
+        }
+
+        if (!results.length) throw new Error('Gagal menarik candle OKX');
+        setProgress(100, `Selesai! ${results.length} token berhasil di-scan.`);
+        setStatus('live', `OKX Live (${results.length} Token)`);
+        DOM.modeNotice.style.display = 'none';
+        state.allTokens = results;
+        applyFiltersAndRender();
+        if (state.filteredTokens.length) selectToken(state.filteredTokens[0].symbol);
+      }
+
+      const GATE_IV_SEC = { '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '2h': 7200, '4h': 14400, '8h': 28800, '1d': 86400, '7d': 604800 };
+
+      // Gate.io membatasi 1000 candle / request -> mundur bertahap pakai from/to
+      async function fetchGateCandles(pair, interval, limit = 55) {
+        const want = Math.max(1, Number(limit) || 55);
+        const iv = GATE_IV_SEC[interval] || 3600;
+        const out = [];
+        let to = null, guard = 0;
+        while (out.length < want && guard++ < 12) {
+          const size = Math.min(1000, want - out.length);
+          const q = new URLSearchParams({ currency_pair: pair, interval, limit: String(size) });
+          if (to !== null) { q.set('to', String(to)); q.set('from', String(to - iv * size)); }
+          const rows = await fetchWithTimeout(`https://api.gateio.ws/api/v4/spot/candlesticks?${q.toString()}`, 8000);
+          const arr = rows || [];
+          if (!arr.length) break;
+          out.unshift(...arr);
+          if (arr.length < size || interval === '7d') break;
+          to = Number(arr[0][0]) - 1;
+        }
+        const seen = new Map();
+        out.forEach(r => seen.set(String(r[0]), r));
+        return [...seen.values()]
+          .sort((a, b) => Number(a[0]) - Number(b[0]))
+          .slice(-want)
+          .map(r => ({ t: Number(r[0]) * 1000, v: Number(r[1]), c: Number(r[2]), h: Number(r[3]), l: Number(r[4]), o: Number(r[5]) }));
+      }
+
+      async function scanGateLive() {
+        setProgress(5, 'Mengambil seluruh ticker Spot dari Gate.io...');
+        const raw = await fetchWithTimeout('https://api.gateio.ws/api/v4/spot/tickers', 10000);
+        const candidates = (raw || [])
+          .filter(t => t.currency_pair.endsWith('_USDT'))
+          .map(t => ({
+            symbol: t.currency_pair.replace('_', '-'),
+            rawPair: t.currency_pair,
+            price: Number(t.last),
+            vol24h: Number(t.quote_volume) || 0,
+            changePct: Number(t.change_percentage) || 0,
+            rangePct: Number(t.low_24h) > 0 ? ((Number(t.high_24h) - Number(t.low_24h)) / Number(t.low_24h)) * 100 : 0
+          }))
+          .filter(x => x.vol24h > 1000000 && x.price > 0)
+          .sort((a, b) => { const p = DOM.presetSelect ? DOM.presetSelect.value : "combo"; if (p === "volume") return b.vol24h - a.vol24h; if (p === "mover") return Math.abs(b.changePct) - Math.abs(a.changePct); if (p === "liquidity") return (b.vol24h * (1 + b.rangePct / 10)) - (a.vol24h * (1 + a.rangePct / 10)); return (b.vol24h * (1 + Math.abs(b.changePct) / 10)) - (a.vol24h * (1 + Math.abs(a.changePct) / 10)); })
+          .slice(0, Number(DOM.scanLimitSelect?.value || 50));
+
+        if (!candidates.length) throw new Error('Data ticker Gate.io kosong');
+
+        const results = [];
+        const batchSize = 5;
+        for (let i = 0; i < candidates.length; i += batchSize) {
+          const batch = candidates.slice(i, i + batchSize);
+          const done = Math.min(candidates.length, i + batch.length);
+          setProgress(10 + (done / candidates.length) * 85, `Menganalisis Multi-TF (${done}/${candidates.length}): ${batch.map(b => b.symbol.replace('-USDT','')).join(', ')}...`);
+          const batchRes = await Promise.all(batch.map(async (item) => {
+            try {
+              const [c1D, c4H, c1H, c15, c5] = await Promise.all([
+                fetchGateCandles(item.rawPair, '1d', 50),
+                fetchGateCandles(item.rawPair, '4h', 55),
+                fetchGateCandles(item.rawPair, '1h', 55),
+                fetchGateCandles(item.rawPair, '15m', 55),
+                fetchGateCandles(item.rawPair, '5m', 55)
+              ]);
+              return buildTokenEvaluation(item, {
+                '1D': analyzeTimeframe(c1D, '1D'),
+                '4H': analyzeTimeframe(c4H, '4H'),
+                '1H': analyzeTimeframe(c1H, '1H'),
+                '15m': analyzeTimeframe(c15, '15m'),
+                '5m': analyzeTimeframe(c5, '5m')
+              });
+            } catch {
+              return null;
+            }
+          }));
+          results.push(...batchRes.filter(Boolean));
+        }
+
+        if (!results.length) throw new Error('Gagal menarik candle Gate.io');
+        setProgress(100, `Selesai! ${results.length} token berhasil di-scan.`);
+        setStatus('live', `Gate.io Live (${results.length} Token)`);
+        DOM.modeNotice.style.display = 'none';
+        state.allTokens = results;
+        applyFiltersAndRender();
+        if (state.filteredTokens.length) selectToken(state.filteredTokens[0].symbol);
+      }
+
+      async function fetchGateFuturesCandles(contract, interval, limit = 55) {
+        const want = Math.max(1, Number(limit) || 55);
+        const iv = GATE_IV_SEC[interval] || 3600;
+        const out = [];
+        let to = null, guard = 0;
+        while (out.length < want && guard++ < 12) {
+          const size = Math.min(2000, want - out.length);
+          const q = new URLSearchParams({ contract, interval, limit: String(size) });
+          if (to !== null) { q.set('to', String(to)); q.set('from', String(to - iv * size)); }
+          const rows = await fetchWithTimeout(`https://api.gateio.ws/api/v4/futures/usdt/candlesticks?${q.toString()}`, 8000);
+          const arr = rows || [];
+          if (!arr.length) break;
+          out.unshift(...arr);
+          if (arr.length < size) break;
+          to = Number(arr[0].t) - 1;
+        }
+        const seen = new Map();
+        out.forEach(r => seen.set(String(r.t), r));
+        return [...seen.values()]
+          .sort((a, b) => Number(a.t) - Number(b.t))
+          .slice(-want)
+          .map(r => ({ t: Number(r.t) * 1000, v: Number(r.v), c: Number(r.c), h: Number(r.h), l: Number(r.l), o: Number(r.o) }));
+      }
+
+      async function scanGateFuturesLive() {
+        setProgress(5, 'Mengambil seluruh ticker Futures USDT-M dari Gate.io...');
+        const raw = await fetchWithTimeout('https://api.gateio.ws/api/v4/futures/usdt/tickers', 10000);
+        const candidates = (raw || [])
+          .filter(t => t.contract && t.contract.endsWith('_USDT'))
+          .map(t => {
+            const last = Number(t.last);
+            const vol24h = Number(t.volume_24h_quote) || Number(t.volume_24h_settle) || 0;
+            const changePct = Number(t.change_percentage) || 0;
+            const high24 = Number(t.high_24h) || last;
+            const low24 = Number(t.low_24h) || last;
+            return {
+              symbol: t.contract.replace('_', '-'),
+              rawPair: t.contract,
+              price: last,
+              vol24h,
+              changePct,
+              rangePct: low24 > 0 ? ((high24 - low24) / low24) * 100 : 0
+            };
+          })
+          .filter(x => x.vol24h > 1000000 && x.price > 0)
+          .sort((a, b) => { const p = DOM.presetSelect ? DOM.presetSelect.value : "combo"; if (p === "volume") return b.vol24h - a.vol24h; if (p === "mover") return Math.abs(b.changePct) - Math.abs(a.changePct); if (p === "liquidity") return (b.vol24h * (1 + b.rangePct / 10)) - (a.vol24h * (1 + a.rangePct / 10)); return (b.vol24h * (1 + Math.abs(b.changePct) / 10)) - (a.vol24h * (1 + Math.abs(a.changePct) / 10)); })
+          .slice(0, Number(DOM.scanLimitSelect?.value || 50));
+
+        if (!candidates.length) throw new Error('Data ticker Gate.io Futures kosong');
+
+        const results = [];
+        const batchSize = 5;
+        for (let i = 0; i < candidates.length; i += batchSize) {
+          const batch = candidates.slice(i, i + batchSize);
+          const done = Math.min(candidates.length, i + batch.length);
+          setProgress(10 + (done / candidates.length) * 85, `Menganalisis Multi-TF (${done}/${candidates.length}): ${batch.map(b => b.symbol.replace('-USDT','')).join(', ')}...`);
+          const batchRes = await Promise.all(batch.map(async (item) => {
+            try {
+              const [c1D, c4H, c1H, c15, c5] = await Promise.all([
+                fetchGateFuturesCandles(item.rawPair, '1d', 50),
+                fetchGateFuturesCandles(item.rawPair, '4h', 55),
+                fetchGateFuturesCandles(item.rawPair, '1h', 55),
+                fetchGateFuturesCandles(item.rawPair, '15m', 55),
+                fetchGateFuturesCandles(item.rawPair, '5m', 55)
+              ]);
+              return buildTokenEvaluation(item, {
+                '1D': analyzeTimeframe(c1D, '1D'),
+                '4H': analyzeTimeframe(c4H, '4H'),
+                '1H': analyzeTimeframe(c1H, '1H'),
+                '15m': analyzeTimeframe(c15, '15m'),
+                '5m': analyzeTimeframe(c5, '5m')
+              });
+            } catch {
+              return null;
+            }
+          }));
+          results.push(...batchRes.filter(Boolean));
+        }
+
+        if (!results.length) throw new Error('Gagal menarik candle Gate.io Futures');
+        setProgress(100, `Selesai! ${results.length} kontrak Futures berhasil di-scan.`);
+        setStatus('live', `Gate.io Futures (${results.length} Token)`);
+        DOM.modeNotice.style.display = 'none';
+        state.allTokens = results;
+        applyFiltersAndRender();
+        if (state.filteredTokens.length) selectToken(state.filteredTokens[0].symbol);
+      }
+
+      async function runScan() {
+        if (state.isScanning) return;
+        const source = DOM.exchangeSelect.value;
+        state.isScanning = true;
+        DOM.btnScan.disabled = true;
+        DOM.modeNotice.style.display = 'none';
+        try {
+          if (source === 'okx') await scanOKXLive();
+          else if (source === 'gate_futures') await scanGateFuturesLive();
+          else await scanGateLive();
+        } catch (err) {
+          console.error('Live fetch failed:', err);
+          setStatus('demo', `Error ${source.toUpperCase()} API`);
+          showNotice(`<span><strong>Gagal mengambil data live dari ${source.toUpperCase()} (${err.message}).</strong> Jika dibuka lewat preview sandbox atau <code>file://</code> yang diblokir browser, unggah ke static hosting HTTPS (seperti Cloudflare Workers / Netlify) lalu klik <strong>Scan 50 Token</strong>.</span>`, true);
+        } finally {
+          state.isScanning = false;
+          DOM.btnScan.disabled = false;
+          hideProgress();
+        }
+      }
+
+      // ============================================================
+      // FILTERING, SORTING & RENDERING
+      // ============================================================
+      function applyFiltersAndRender() {
+        const q = DOM.searchInput.value.trim().toUpperCase();
+        const minVol = Number(DOM.minVolInput.value) || 0;
+        const minMove = Number(DOM.minMoveInput.value) || 0;
+        const sigFilter = DOM.signalFilter.value;
+        const ctxFilter = DOM.contextFilter.value;
+        const sortVal = DOM.sortSelect.value;
+
+        let list = state.allTokens.filter(t => {
+          if (q && !t.symbol.includes(q)) return false;
+          if (t.vol24h < minVol) return false;
+          if (Math.abs(t.changePct) < minMove) return false;
+          if (sigFilter === 'HIGH_QUALITY' && !((t.signal === 'BUY' || t.signal === 'SELL') && t.context === 'PRO-TREND' && t.score >= 75 && t.rr >= 1.0)) return false;
+          if (sigFilter === 'VALID' && t.signal !== 'BUY' && t.signal !== 'SELL') return false;
+          if (sigFilter === 'BUY' && t.signal !== 'BUY') return false;
+          if (sigFilter === 'SELL' && t.signal !== 'SELL') return false;
+          if (sigFilter === 'WATCH' && !t.signal.startsWith('WATCH')) return false;
+          if (ctxFilter !== 'ALL' && t.context !== ctxFilter) return false;
+          return true;
+        });
+
+        const [sKey, sDir] = sortVal.split('_');
+        const dir = sDir === 'asc' ? 1 : -1;
+        list.sort((a, b) => {
+          if (sKey === 'vol') return (a.vol24h - b.vol24h) * dir;
+          if (sKey === 'move') return (Math.abs(a.changePct) - Math.abs(b.changePct)) * dir;
+          if (sKey === 'rr') return (a.rr - b.rr) * dir;
+          return (a.score - b.score) * dir;
+        });
+
+        state.filteredTokens = list;
+
+        // KPIs
+        const buyCnt = state.allTokens.filter(t => t.signal === 'BUY').length;
+        const sellCnt = state.allTokens.filter(t => t.signal === 'SELL').length;
+        const proCnt = state.allTokens.filter(t => t.context === 'PRO-TREND').length;
+        const pbCnt = state.allTokens.filter(t => t.context === 'PULLBACK').length;
+        const avgScore = state.allTokens.length
+          ? Math.round(state.allTokens.reduce((s, t) => s + t.score, 0) / state.allTokens.length)
+          : 0;
+
+        DOM.kpiTotal.textContent = state.allTokens.length;
+        DOM.kpiBuy.textContent = buyCnt;
+        DOM.kpiSell.textContent = sellCnt;
+        DOM.kpiContext.textContent = `${proCnt} / ${pbCnt}`;
+        DOM.kpiScore.textContent = avgScore;
+        DOM.tableCount.textContent = `Menampilkan ${list.length} dari ${state.allTokens.length} token`;
+
+        DOM.screenerBody.innerHTML = list.map(t => {
+          const isSel = t.symbol === state.selectedSymbol ? 'selected' : '';
+          const chgCls = t.changePct >= 0 ? 'pos' : 'neg';
+          const sigBadge =
+            t.signal === 'BUY' ? '<span class="badge badge-green">BUY</span>' :
+            t.signal === 'SELL' ? '<span class="badge badge-red">SELL</span>' :
+            t.signal === 'WATCH_BUY' ? '<span class="badge badge-amber">WATCH B</span>' :
+            t.signal === 'WATCH_SELL' ? '<span class="badge badge-amber">WATCH S</span>' :
+            '<span class="badge badge-muted">WAIT</span>';
+          const htfBadge =
+            t.htfBias === 'BULLISH' ? '<span class="badge badge-green">BULL</span>' :
+            t.htfBias === 'BEARISH' ? '<span class="badge badge-red">BEAR</span>' :
+            '<span class="badge badge-muted">RANGE</span>';
+          const scoreColor = t.score >= 75 ? '#00c896' : (t.score >= 55 ? '#f5b942' : '#ff4d6a');
+          const isAPlus = (t.signal === 'BUY' || t.signal === 'SELL') && t.context === 'PRO-TREND' && t.score >= 75 && t.rr >= 1.0;
+          const aPlusBadge = isAPlus ? ' <span class="badge badge-purple" style="padding:2px 5px;font-size:9.5px;">A+</span>' : '';
+          return `
+            <tr class="${isSel}" data-symbol="${t.symbol}">
+              <td>
+                <div class="coin-cell">
+                  <span class="coin-sym">${t.symbol.replace('-USDT','')} <span style="color:var(--text-dim);font-weight:500;font-size:11px;">/USDT</span>${aPlusBadge}</span>
+                  <span class="coin-vol">Vol ${fmtVol(t.vol24h)}</span>
+                </div>
+              </td>
+              <td class="mono">${fmtPrice(t.price)}</td>
+              <td class="mono ${chgCls}">${t.changePct >= 0 ? '+' : ''}${t.changePct.toFixed(2)}%</td>
+              <td>${sigBadge}</td>
+              <td>${htfBadge}</td>
+              <td class="mono">${t.rr > 0 ? t.rr.toFixed(2) + 'R' : '—'}</td>
+              <td class="mono">
+                ${t.score}
+                <span class="score-bar"><span style="width:${t.score}%;background:${scoreColor};"></span></span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        DOM.screenerBody.querySelectorAll('tr').forEach(tr => {
+          tr.addEventListener('click', () => selectToken(tr.dataset.symbol));
+        });
+      }
+
+      function updateChartDepthLabel() {
+        const el = document.getElementById('chartDepthLabel');
+        if (!el) return;
+        const tot = chartMeta ? chartMeta.total : chartLimit();
+        const shown = chartMeta ? chartMeta.n : 0;
+        const back = chartMeta ? (chartMeta.total - chartMeta.endIdx) : 0;
+        el.textContent = shown
+          ? `(${tot} candle · tampil ${shown}${back > 0 ? ` · mundur ${back}` : ''})`
+          : `(${tot} candle)`;
+      }
+
+      function selectToken(symbol) {
+        const token = state.allTokens.find(t => t.symbol === symbol);
+        if (!token) return;
+        state.selectedSymbol = symbol;
+        DOM.screenerBody.querySelectorAll('tr').forEach(tr => {
+          tr.classList.toggle('selected', tr.dataset.symbol === symbol);
+        });
+
+        DOM.detSymbol.textContent = token.symbol.replace('-', '/');
+        const sigBadge =
+          token.signal === 'BUY' ? '<span class="badge badge-green">REKOMENDASI: BUY</span>' :
+          token.signal === 'SELL' ? '<span class="badge badge-red">REKOMENDASI: SELL</span>' :
+          token.signal.startsWith('WATCH') ? `<span class="badge badge-amber">${token.signal.replace('_', ' ')}</span>` :
+          '<span class="badge badge-muted">WAIT CONFIRMATION</span>';
+        DOM.detBadges.innerHTML = `${sigBadge} <span class="badge badge-purple">Skor ${token.score}/100</span> <span class="badge badge-muted">Vol ${fmtVol(token.vol24h)}</span>`;
+
+        DOM.detPrice.textContent = fmtPrice(token.price);
+        DOM.detChange.textContent = `${token.changePct >= 0 ? '+' : ''}${token.changePct.toFixed(2)}% (24j)`;
+        DOM.detChange.className = 'price-chg ' + (token.changePct >= 0 ? 'pos' : 'neg');
+
+        DOM.detContextBadge.textContent = token.context === 'PRO-TREND' ? 'PRO-TREND (Searah HTF MA21/34)' : (token.context === 'PULLBACK' ? 'PULLBACK (Berlawanan HTF MA21/34)' : 'NETRAL / RANGE');
+        DOM.detNarrative.textContent = token.narrative;
+        DOM.detEntry.textContent = fmtPrice(token.entry);
+        DOM.detSL.textContent = fmtPrice(token.sl);
+        DOM.detTP1.textContent = fmtPrice(token.tp1);
+        DOM.detTP2.textContent = fmtPrice(token.tp2);
+        const rr1Txt = token.rr1 != null ? `${token.rr1.toFixed(2)}R` : '—';
+        const rr2Txt = token.rr2 != null ? `${token.rr2.toFixed(2)}R` : '—';
+        DOM.detRR.textContent = `TP1: ${rr1Txt} · TP2: ${rr2Txt}`;
+
+        DOM.detChecklist.innerHTML = token.checklist.map(c => `
+          <div class="chk-item">
+            <span class="chk-icon ${c.ok ? 'pos' : 'neg'}">${c.ok ? '✓' : '✕'}</span>
+            <span>${c.text}</span>
+          </div>
+        `).join('');
+
+        // Multi-TF Table (MA21/34)
+        DOM.mtfBody.innerHTML = ['1D', '4H', '1H', '15m', '5m'].map(tf => {
+          const d = token.mtf[tf] || {
+            bias: 'RANGE', ma21: null, ma34: null, maSpreadPct: 0,
+            trigger: null, recentTrigger: null, recentTriggerAge: null, lastTrigger: null, lastTriggerAge: null
+          };
+          const biasBadge = d.bias === 'BULLISH' ? '<span class="badge badge-green">BULLISH</span>' : d.bias === 'BEARISH' ? '<span class="badge badge-red">BEARISH</span>' : '<span class="badge badge-muted">RANGE</span>';
+          let trigTxt = '<span style="color:var(--text-dim);">Belum ada trigger</span>';
+          if (d.trigger === 'BUY') trigTxt = '<span class="pos">BUY · last closed</span>';
+          else if (d.trigger === 'SELL') trigTxt = '<span class="neg">SELL · last closed</span>';
+          else if (d.recentTrigger) trigTxt = `<span style="color:var(--amber);">${d.recentTrigger} · ${d.recentTriggerAge} candle lalu</span>`;
+          else if (d.lastTrigger) trigTxt = `<span style="color:var(--text-muted);">${d.lastTrigger} · ${d.lastTriggerAge} candle lalu</span>`;
+          const spreadTxt = d.maSpreadPct == null ? '—' : `${d.maSpreadPct >= 0 ? '+' : ''}${Number(d.maSpreadPct).toFixed(2)}%`;
+          const statusTxt = d.trigger ? '<span class="badge badge-blue">Trigger</span>' : '<span class="badge badge-muted">Wait</span>';
+          return `<tr>
+            <td class="mono" style="font-weight:700;">${tf}</td>
+            <td>${biasBadge} <span class="mono" style="font-size:10.5px;color:var(--text-dim);">${spreadTxt}</span></td>
+            <td class="mono" style="font-size:11px;">${trigTxt}</td>
+            <td class="mono" style="font-size:11px;">${fmtPrice(d.ma21)}</td>
+            <td class="mono" style="font-size:11px;">${fmtPrice(d.ma34)}</td>
+            <td>${statusTxt}</td>
+          </tr>`;
+        }).join('');
+
+        drawChart(token, state.selectedTF);
+      }
+
+      // ============================================================
+      // INTERACTIVE CANDLESTICK CHART (PURE CANVAS, ZERO CDN)
+      // ============================================================
+      let chartMeta = null;
+
+      function drawChart(token, tf, hoverIdx = -1) {
+        if (!token) return;
+        const tfData = token.mtf[tf];
+        const allCandles = tfData.candles;
+        if (!allCandles || !allCandles.length) return;
+
+        const canvas = DOM.canvas;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(220, Math.floor(rect.height * dpr));
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        const padL = 8, padR = 72, padT = 26, padB = 24;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        if (chartMeta && (chartMeta.token?.symbol !== token.symbol || chartMeta.tf !== tf)) state.chartPan = 0;
+        // ---- VIEWPORT: berapa candle yang DITAMPILKAN (zoom) ----
+        // Data historis tetap penuh (untuk MA21/MA34), yang diubah hanya lebar tampilan.
+        const total = allCandles.length;
+        const pxPerCandle = 8;                                   // lebar nyaman per candle (mode Auto)
+        const autoShow = Math.max(30, Math.floor(plotW / pxPerCandle));
+        const wantShow = Number(state.settings.chartShow) > 0 ? Number(state.settings.chartShow) : autoShow;
+        const showN = Math.min(total, Math.max(15, Math.floor(wantShow)));
+        const pan = Math.max(0, Math.min(Math.max(0, total - showN), Number(state.chartPan) || 0));
+        const endIdx = total - pan;                              // eksklusif
+        const startIdx = Math.max(0, endIdx - showN);
+        const candles = allCandles.slice(startIdx, endIdx);
+        const vIdx = i => i - startIdx;                          // index penuh -> index tampil
+
+        // Price range
+        let minP = Infinity, maxP = -Infinity;
+        candles.forEach(c => {
+          if (c.l < minP) minP = c.l;
+          if (c.h > maxP) maxP = c.h;
+        });
+        if (DOM.chkLevels.checked && token.sl && token.tp1) {
+          minP = Math.min(minP, token.sl, token.tp1);
+          maxP = Math.max(maxP, token.sl, token.tp1);
+        }
+        const span = Math.max(1e-9, maxP - minP);
+        minP -= span * 0.06;
+        maxP += span * 0.06;
+        const yOf = p => padT + plotH - ((p - minP) / (maxP - minP)) * plotH;
+        const n = candles.length;
+        const stepX = plotW / n;
+        const xOf = i => padL + i * stepX + stepX / 2;
+        const bodyW = Math.max(2, stepX * 0.62);
+
+        chartMeta = { candles, allCandles, total, startIdx, endIdx, padL, padT, plotW, plotH, stepX, n, minP, maxP, token, tf };
+        updateChartDepthLabel();
+
+        // Background
+        ctx.fillStyle = '#0a0d13';
+        ctx.fillRect(0, 0, W, H);
+
+        // Horizontal grid & price axis
+        ctx.strokeStyle = 'rgba(36, 46, 69, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#73839e';
+        ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
+        ctx.textAlign = 'left';
+        const gridSteps = 5;
+        for (let i = 0; i <= gridSteps; i++) {
+          const p = minP + ((maxP - minP) / gridSteps) * i;
+          const y = yOf(p);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(W - padR, y);
+          ctx.stroke();
+          ctx.fillText(fmtPrice(p), W - padR + 5, y + 3);
+        }
+
+        // Premium / Discount Zone (from visible swing range)
+        if (DOM.chkPD && DOM.chkPD.checked) {
+          const pdTop = Math.max(...candles.map(c => c.h));
+          const pdBot = Math.min(...candles.map(c => c.l));
+          const eq = (pdTop + pdBot) / 2;
+          ctx.fillStyle = 'rgba(255, 77, 106, 0.05)';
+          ctx.fillRect(padL, yOf(pdTop), plotW, Math.max(0, yOf(eq) - yOf(pdTop)));
+          ctx.fillStyle = 'rgba(0, 200, 150, 0.05)';
+          ctx.fillRect(padL, yOf(eq), plotW, Math.max(0, yOf(pdBot) - yOf(eq)));
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = 'rgba(139, 155, 180, 0.5)';
+          ctx.beginPath(); ctx.moveTo(padL, yOf(eq)); ctx.lineTo(W - padR, yOf(eq)); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = 'rgba(139, 155, 180, 0.8)';
+          ctx.fillText('EQ 0.5', padL + 4, yOf(eq) - 3);
+        }
+
+        // FibFans (0.618, 1.0, 1.618 rays from prior swing high/low)
+        if (DOM.chkFibFans && DOM.chkFibFans.checked && n > 15) {
+          const anchorIdx = Math.floor(n * 0.25);
+          const sub = candles.slice(0, anchorIdx + 10);
+          let lowI = 0, highI = 0;
+          sub.forEach((c, idx) => { if (c.l < sub[lowI].l) lowI = idx; if (c.h > sub[highI].h) highI = idx; });
+          const baseLow = candles[lowI].l, baseHigh = candles[highI].h;
+          const rng = Math.max(1e-9, baseHigh - baseLow);
+          const ratios = [[0.618, 'rgba(0,150,136,0.75)'], [1.0, 'rgba(139,155,180,0.65)'], [1.618, 'rgba(59,130,246,0.75)']];
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ratios.forEach(([r, col]) => {
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(xOf(lowI), yOf(baseLow));
+            ctx.lineTo(W - padR, yOf(baseLow + rng * r));
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(xOf(highI), yOf(baseHigh));
+            ctx.lineTo(W - padR, yOf(baseHigh - rng * r));
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // Candlesticks
+        for (let i = 0; i < n; i++) {
+          const c = candles[i];
+          const x = xOf(i);
+          const up = c.c >= c.o;
+          const color = up ? '#00c896' : '#ff4d6a';
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = 1.2;
+
+          // Wick
+          ctx.beginPath();
+          ctx.moveTo(x, yOf(c.h));
+          ctx.lineTo(x, yOf(c.l));
+          ctx.stroke();
+
+          // Body
+          const yOpen = yOf(c.o);
+          const yClose = yOf(c.c);
+          const top = Math.min(yOpen, yClose);
+          const h = Math.max(1.5, Math.abs(yClose - yOpen));
+          ctx.fillRect(x - bodyW / 2, top, bodyW, h);
+        }
+
+        // MA21/34 Wick Rejection markers (candle terakhir masih forming, jadi tidak ditandai)
+        if (DOM.chkTrig && DOM.chkTrig.checked) {
+          ctx.font = 'bold 9px sans-serif';
+          ctx.textAlign = 'center';
+          for (let i = startIdx; i < Math.min(endIdx, total - 1); i++) {
+            const sig = maStrategyAt(allCandles, i);
+            if (!sig.trigger) continue;
+            const c = allCandles[i];
+            const x = xOf(vIdx(i));
+            if (sig.trigger === 'BUY') {
+              const y = yOf(c.l) + 12;
+              ctx.fillStyle = '#00c896';
+              ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x - 5, y + 3); ctx.lineTo(x + 5, y + 3); ctx.closePath(); ctx.fill();
+              ctx.fillText('BUY', x, y + 12);
+            } else {
+              const y = yOf(c.h) - 12;
+              ctx.fillStyle = '#ff4d6a';
+              ctx.beginPath(); ctx.moveTo(x, y + 6); ctx.lineTo(x - 5, y - 3); ctx.lineTo(x + 5, y - 3); ctx.closePath(); ctx.fill();
+              ctx.fillText('SELL', x, y - 5);
+            }
+          }
+          ctx.textAlign = 'left';
+          ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
+        }
+
+        // Entry / SL / TP Lines
+        if (DOM.chkLevels.checked) {
+          const drawLvl = (price, label, color) => {
+            if (!price || price < minP || price > maxP) return;
+            const y = yOf(price);
+            ctx.save();
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(W - padR - 140, y);
+            ctx.lineTo(W - padR, y);
+            ctx.stroke();
+            ctx.restore();
+            ctx.fillStyle = color;
+            ctx.fillRect(W - padR + 2, y - 7, 68, 14);
+            ctx.fillStyle = '#070b12';
+            ctx.font = 'bold 9.5px ui-monospace, monospace';
+            ctx.fillText(`${label}`, W - padR + 5, y + 3);
+            ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
+          };
+          drawLvl(token.entry, 'ENTRY', '#7bb0ff');
+          drawLvl(token.sl, 'SL', '#ff4d6a');
+          drawLvl(token.tp1, 'TP1', '#00c896');
+          drawLvl(token.tp2, 'TP2', '#f5b942');
+        }
+
+        // MA 21/34 (dihitung dari SELURUH history, digambar pada area yang tampil)
+        if (DOM.chkSMA && DOM.chkSMA.checked) {
+          const smaOf = (len) => {
+            const out = new Array(total).fill(null);
+            if (total < len) return out;
+            let sum = 0;
+            for (let i = 0; i < total; i++) {
+              sum += allCandles[i].c;
+              if (i >= len) sum -= allCandles[i - len].c;
+              if (i >= len - 1) out[i] = sum / len;
+            }
+            return out;
+          };
+          const drawSMA = (len, col) => {
+            const arr = smaOf(len);
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            let started = false;
+            for (let i = startIdx; i < endIdx; i++) {
+              const avg = arr[i];
+              if (avg == null) { started = false; continue; }
+              const x = xOf(vIdx(i)), y = yOf(avg);
+              if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          };
+          drawSMA(21, '#00bcd4');
+          drawSMA(34, '#8bc34a');
+        }
+
+        // Volume Momentum markers (VM+ / VM-)
+        if (DOM.chkVM && DOM.chkVM.checked && total > 20) {
+          for (let i = Math.max(20, startIdx); i < endIdx; i++) {
+            let vSum = 0;
+            for (let j = i - 20; j < i; j++) vSum += allCandles[j].v;
+            const vAvg = vSum / 20;
+            const c = allCandles[i];
+            if (vAvg > 0 && c.v >= vAvg * 1.5 && i >= 5) {
+              const roc = c.c - allCandles[i - 5].c;
+              const x = xOf(vIdx(i));
+              if (c.c > c.o && roc > 0) {
+                ctx.fillStyle = '#00e676';
+                ctx.font = 'bold 9px sans-serif';
+                ctx.fillText('▲', x - 3.5, yOf(c.l) + 11);
+              } else if (c.c < c.o && roc < 0) {
+                ctx.fillStyle = '#ff5252';
+                ctx.font = 'bold 9px sans-serif';
+                ctx.fillText('▼', x - 3.5, yOf(c.h) - 4);
+              }
+            }
+          }
+          ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
+        }
+
+        // Manual click price line (for custom SL/TP inspection)
+        if (state.manualLinePrice != null && state.manualLinePrice >= minP && state.manualLinePrice <= maxP) {
+          const y = yOf(state.manualLinePrice);
+          const pctDiff = ((state.manualLinePrice - allCandles[total - 1].c) / allCandles[total - 1].c) * 100;
+          ctx.save();
+          ctx.setLineDash([6, 3]);
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(W - padR, y);
+          ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = '#c084fc';
+          ctx.fillRect(W - padR + 2, y - 8, 68, 16);
+          ctx.fillStyle = '#0a0d13';
+          ctx.font = 'bold 9.5px ui-monospace, monospace';
+          ctx.fillText(`${pctDiff >= 0 ? '+' : ''}${pctDiff.toFixed(2)}%`, W - padR + 6, y + 3);
+          ctx.fillStyle = '#c084fc';
+          ctx.fillText(`MANUAL ${fmtPrice(state.manualLinePrice)} (${pctDiff >= 0 ? '+' : ''}${pctDiff.toFixed(2)}%)`, padL + 6, y - 5);
+          ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
+        }
+
+        // Hover crosshair
+        if (hoverIdx >= 0 && hoverIdx < n) {
+          const hx = xOf(hoverIdx);
+          ctx.save();
+          ctx.setLineDash([2, 3]);
+          ctx.strokeStyle = 'rgba(230, 236, 245, 0.35)';
+          ctx.beginPath();
+          ctx.moveTo(hx, padT);
+          ctx.lineTo(hx, H - padB);
+          ctx.stroke();
+          ctx.restore();
+          const c = candles[hoverIdx];
+          DOM.tooltip.innerHTML = `<span><strong>${tf}</strong></span><span>O:${fmtPrice(c.o)}</span><span>H:${fmtPrice(c.h)}</span><span>L:${fmtPrice(c.l)}</span><span class="${c.c >= c.o ? 'pos' : 'neg'}">C:${fmtPrice(c.c)}</span>`;
+        } else {
+          const c = allCandles[total - 1];
+          DOM.tooltip.innerHTML = `<span><strong>${tf}</strong> Last</span><span>O:${fmtPrice(c.o)}</span><span>H:${fmtPrice(c.h)}</span><span>L:${fmtPrice(c.l)}</span><span class="${c.c >= c.o ? 'pos' : 'neg'}">C:${fmtPrice(c.c)}</span>`;
+        }
+      }
+
+      // ============================================================
+      // EVENT LISTENERS
+      // ============================================================
+      async function refreshSingleToken(symbol, silent = false) {
+        const idx = state.allTokens.findIndex(t => t.symbol === symbol);
+        if (idx === -1) return;
+        const item = state.allTokens[idx];
+        const source = DOM.exchangeSelect.value;
+        try {
+          let c1D, c4H, c1H, c15, c5;
+          if (source === 'okx') {
+            const lim = chartLimit();
+            [c1D, c4H, c1H, c15, c5] = await Promise.all([
+              fetchOKXCandles(item.symbol, '1D', lim),
+              fetchOKXCandles(item.symbol, '4H', lim),
+              fetchOKXCandles(item.symbol, '1H', lim),
+              fetchOKXCandles(item.symbol, '15m', lim),
+              fetchOKXCandles(item.symbol, '5m', lim)
+            ]);
+          } else if (source === 'gate_futures') {
+            const pair = item.rawPair || item.symbol.replace('-', '_');
+            const lim = chartLimit();
+            [c1D, c4H, c1H, c15, c5] = await Promise.all([
+              fetchGateFuturesCandles(pair, '1d', lim),
+              fetchGateFuturesCandles(pair, '4h', lim),
+              fetchGateFuturesCandles(pair, '1h', lim),
+              fetchGateFuturesCandles(pair, '15m', lim),
+              fetchGateFuturesCandles(pair, '5m', lim)
+            ]);
+          } else {
+            const pair = item.rawPair || item.symbol.replace('-', '_');
+            const lim = chartLimit();
+            [c1D, c4H, c1H, c15, c5] = await Promise.all([
+              fetchGateCandles(pair, '1d', lim),
+              fetchGateCandles(pair, '4h', lim),
+              fetchGateCandles(pair, '1h', lim),
+              fetchGateCandles(pair, '15m', lim),
+              fetchGateCandles(pair, '5m', lim)
+            ]);
+          }
+          const latestPrice = c5.length ? c5[c5.length - 1].c : (c15.length ? c15[c15.length - 1].c : item.price);
+          const updated = buildTokenEvaluation({ ...item, price: latestPrice }, {
+            '1D': analyzeTimeframe(c1D, '1D'),
+            '4H': analyzeTimeframe(c4H, '4H'),
+            '1H': analyzeTimeframe(c1H, '1H'),
+            '15m': analyzeTimeframe(c15, '15m'),
+            '5m': analyzeTimeframe(c5, '5m')
+          });
+          state.allTokens[idx] = updated;
+          applyFiltersAndRender();
+          const depthLbl = document.getElementById('chartDepthLabel');
+          if (depthLbl) depthLbl.textContent = `(${chartLimit()} candle)`;
+          if (state.selectedSymbol === symbol) selectToken(symbol);
+          if (!silent) setStatus('live', `${source.toUpperCase()} Live · ${symbol.replace('-USDT','')} updated`);
+        } catch (err) {
+          if (!silent) console.warn('Refresh token error:', err);
+        }
+      }
+
+      async function refreshFilteredTokens() {
+        if (state.isScanning) return;
+        const targets = state.filteredTokens.map(t => t.symbol);
+        if (!targets.length) return;
+        state.isScanning = true;
+        DOM.btnRefreshFiltered.disabled = true;
+        try {
+          for (let i = 0; i < targets.length; i++) {
+            setProgress(((i + 1) / targets.length) * 100, `Memperbarui token terfilter (${i + 1}/${targets.length}): ${targets[i].replace('-USDT','')}`);
+            await refreshSingleToken(targets[i], true);
+          }
+          setStatus('live', `Filter updated (${targets.length} token)`);
+        } finally {
+          state.isScanning = false;
+          DOM.btnRefreshFiltered.disabled = false;
+          hideProgress();
+        }
+      }
+
+      async function runBacktestOnSelected() {
+        const token = state.allTokens.find(t => t.symbol === state.selectedSymbol);
+        if (!token) {
+          DOM.btSub.textContent = 'Belum ada token dipilih';
+          DOM.btBody.innerHTML = `<tr><td colspan="7" style="color:var(--amber);text-align:center;">Pilih salah satu token dari tabel kiri terlebih dahulu (pastikan Scan 50 Token sudah selesai).</td></tr>`;
+          return;
+        }
+        const tf = state.selectedTF;
+        const source = DOM.exchangeSelect.value;
+        DOM.btnRunBacktest.disabled = true;
+        const depth = btLimit();
+        DOM.btSub.textContent = `Mengambil ${depth} candle historis ${token.symbol.replace('-', '/')} (${tf})...`;
+        DOM.btBody.innerHTML = `<tr><td colspan="7" style="color:var(--text-muted);text-align:center;">Memuat data historis...</td></tr>`;
+
+        let candles = [];
+        try {
+          if (source === 'okx') {
+            candles = await fetchOKXCandles(token.symbol, tf, depth);
+          } else if (source === 'gate_futures') {
+            const pair = token.rawPair || token.symbol.replace('-', '_');
+            const gateTf = tf.toLowerCase();
+            candles = await fetchGateFuturesCandles(pair, gateTf, depth);
+          } else {
+            const pair = token.rawPair || token.symbol.replace('-', '_');
+            const gateTf = tf.toLowerCase();
+            candles = await fetchGateCandles(pair, gateTf, depth);
+          }
+        } catch (err) {
+          candles = token.mtf[tf]?.candles || [];
+        } finally {
+          DOM.btnRunBacktest.disabled = false;
+        }
+
+        if (candles.length < 35) {
+          DOM.btBody.innerHTML = `<tr><td colspan="7" style="color:var(--text-dim);text-align:center;">Data candle ${tf} tidak cukup untuk backtest.</td></tr>`;
+          return;
+        }
+
+        const trades = [];
+        const minRR = Math.max(0.05, Number(state.settings.btMinRR) || 0.5);
+        const feeR = feePct();
+        const TP_R = 2;
+        let cooldownUntil = 0;
+
+        for (let i = 33; i < candles.length - 1; i++) {
+          if (i < cooldownUntil) continue;
+          const sig = maStrategyAt(candles, i);
+          if (!sig.trigger) continue;
+
+          const isBull = sig.trigger === 'BUY';
+          const dir = sig.trigger;
+          const entry = candles[i].c;
+          const sl = isBull ? candles[i].l : candles[i].h;
+          if (sl == null || !isFinite(sl)) continue;
+          const risk = isBull ? (entry - sl) : (sl - entry);
+          if (risk <= 0) continue;
+
+          const tp = isBull ? (entry + TP_R * risk) : (entry - TP_R * risk);
+          if (!isFinite(tp) || tp <= 0) continue;
+          const rr = TP_R;
+          if (rr < minRR) continue;
+
+          let outcome = 'OPEN', rRes = 0, exitIdx = candles.length - 1;
+          for (let j = i + 1; j < candles.length; j++) {
+            const c = candles[j];
+            if (isBull) {
+              if (c.l <= sl) { outcome = 'LOSS'; rRes = -1; exitIdx = j; break; }
+              if (c.h >= tp) { outcome = 'WIN'; rRes = rr; exitIdx = j; break; }
+            } else {
+              if (c.h >= sl) { outcome = 'LOSS'; rRes = -1; exitIdx = j; break; }
+              if (c.l <= tp) { outcome = 'WIN'; rRes = rr; exitIdx = j; break; }
+            }
+          }
+          // Fee dikurangkan dari hasil R (menang maupun kalah) agar Net Result realistis
+          if (outcome === 'WIN') rRes = Math.max(0, rRes - feeR);
+          else if (outcome === 'LOSS') rRes = rRes - feeR;
+          trades.push({ num: trades.length + 1, dir, entry, sl, tp, rr, outcome, rRes, entryIdx: i, exitIdx, fee: feeR, risk });
+          cooldownUntil = exitIdx + 1;
+        }
+
+        // Save backtest replay state so user can scrub forward/backward
+        state.btReplay = { candles, trades, token, tf, cursor: candles.length };
+        DOM.btReplayBar.style.display = 'flex';
+        DOM.btSlider.min = 30;
+        DOM.btSlider.max = candles.length;
+        DOM.btSlider.value = candles.length;
+        renderBacktestReplay(candles.length);
+
+        const closed = trades.filter(t => t.outcome !== 'OPEN');
+        const wins = closed.filter(t => t.outcome === 'WIN').length;
+        const losses = closed.filter(t => t.outcome === 'LOSS').length;
+        const winRate = closed.length ? Math.round((wins / closed.length) * 100) : 0;
+        const netR = closed.reduce((s, t) => s + t.rRes, 0);
+
+        DOM.btSub.textContent = `${token.symbol.replace('-', '/')} · TF ${tf} · ${candles.length} candle · SL Low/High trigger · TP 2R · fee ${feeR.toFixed(2)}R · min ${minRR.toFixed(2)}R`;
+        DOM.btTotal.textContent = trades.length;
+        DOM.btWinRate.textContent = closed.length ? `${winRate}%` : '—';
+        DOM.btWL.textContent = `${wins}W / ${losses}L`;
+        DOM.btNetR.textContent = closed.length ? `${netR >= 0 ? '+' : ''}${netR.toFixed(2)}R` : '—';
+        DOM.btNetR.className = 'val ' + (netR >= 0 ? 'pos' : 'neg');
+
+        if (!trades.length) {
+          DOM.btBody.innerHTML = `<tr><td colspan="7" style="color:var(--text-dim);text-align:center;">Tidak ada trigger MA21/34 Wick Rejection pada ${candles.length} candle ${tf} terakhir.</td></tr>`;
+          return;
+        }
+        DOM.btBody.innerHTML = trades.map(t => {
+          const dirBadge = t.dir === 'BUY' ? '<span class="badge badge-green">BUY</span>' : '<span class="badge badge-red">SELL</span>';
+          const outBadge = t.outcome === 'WIN'
+            ? `<span class="badge badge-green">WIN +${t.rRes.toFixed(2)}R</span>`
+            : t.outcome === 'LOSS'
+              ? `<span class="badge badge-red">LOSS -${(1 + (t.fee || 0)).toFixed(2)}R</span>`
+              : '<span class="badge badge-muted">OPEN</span>';
+          return `<tr class="bt-trade-row" data-exit="${t.exitIdx}" style="cursor:pointer;" title="Klik untuk lompat ke trade ini di grafik">
+            <td class="mono">${t.num}</td>
+            <td>${dirBadge}</td>
+            <td class="mono">${fmtPrice(t.entry)}</td>
+            <td class="mono">${fmtPrice(t.sl)}</td>
+            <td class="mono">${fmtPrice(t.tp)}</td>
+            <td class="mono">${t.rr.toFixed(2)}R</td>
+            <td>${outBadge}</td>
+          </tr>`;
+        }).join('');
+
+        DOM.btBody.querySelectorAll('.bt-trade-row').forEach(tr => {
+          tr.addEventListener('click', () => {
+            const ex = Math.min(candles.length, Number(tr.dataset.exit) + 5);
+            DOM.btSlider.value = ex;
+            renderBacktestReplay(ex);
+          });
+        });
+      }
+
+      function renderBacktestReplay(endIdx) {
+        const rep = state.btReplay;
+        if (!rep) return;
+        const clamped = Math.max(30, Math.min(rep.candles.length, endIdx));
+        rep.cursor = clamped;
+        DOM.btCursorLabel.textContent = `Bar ${clamped}/${rep.candles.length}`;
+        const winStart = Math.max(0, clamped - 60);
+        const slice = rep.candles.slice(winStart, clamped);
+        const ana = analyzeTimeframe(rep.candles.slice(0, clamped), rep.tf);
+        // Reuse drawChart with a temporary token snapshot pointing to the replay window
+        const tempToken = {
+          ...rep.token,
+          mtf: { ...rep.token.mtf, [rep.tf]: { ...ana, candles: slice } }
+        };
+        const activeTrade = [...rep.trades].reverse().find(t => t.entryIdx < clamped);
+        if (activeTrade) {
+          const risk1 = activeTrade.risk || Math.abs(activeTrade.entry - activeTrade.sl);
+          tempToken.entry = activeTrade.entry;
+          tempToken.sl = activeTrade.sl;
+          tempToken.tp1 = activeTrade.dir === 'BUY' ? activeTrade.entry + risk1 : activeTrade.entry - risk1;
+          tempToken.tp2 = activeTrade.tp;
+        }
+        drawChart(tempToken, rep.tf);
+      }
+
+      DOM.btPrev.addEventListener('click', () => {
+        if (!state.btReplay) return;
+        const next = Math.max(30, state.btReplay.cursor - 3);
+        DOM.btSlider.value = next;
+        renderBacktestReplay(next);
+      });
+      DOM.btNext.addEventListener('click', () => {
+        if (!state.btReplay) return;
+        const next = Math.min(state.btReplay.candles.length, state.btReplay.cursor + 3);
+        DOM.btSlider.value = next;
+        renderBacktestReplay(next);
+      });
+      DOM.btSlider.addEventListener('input', () => {
+        renderBacktestReplay(Number(DOM.btSlider.value));
+      });
+      DOM.btResetLive.addEventListener('click', () => {
+        DOM.btReplayBar.style.display = 'none';
+        state.btReplay = null;
+        const token = state.allTokens.find(t => t.symbol === state.selectedSymbol);
+        if (token) drawChart(token, state.selectedTF);
+      });
+
+      DOM.btnRunBacktest.addEventListener('click', runBacktestOnSelected);
+      if (DOM.scanLimitSelect) {
+        const updateScanBtnLabel = () => {
+          DOM.btnScan.innerHTML = `<span>&#9654;</span> Scan ${DOM.scanLimitSelect.value} Token`;
+        };
+        DOM.scanLimitSelect.addEventListener('change', updateScanBtnLabel);
+        updateScanBtnLabel();
+      }
+      DOM.btnScan.addEventListener('click', runScan);
+      DOM.btnRefreshFiltered.addEventListener('click', refreshFilteredTokens);
+      DOM.btnRefreshChart.addEventListener('click', () => {
+        if (state.selectedSymbol) refreshSingleToken(state.selectedSymbol, false);
+      });
+
+      // Live auto-refresh for the currently selected chart every 15s
+      setInterval(() => {
+        if (!DOM.chkAutoRefresh.checked || state.isScanning || !state.selectedSymbol) return;
+        refreshSingleToken(state.selectedSymbol, true);
+      }, 15000);
+      [DOM.searchInput, DOM.minVolInput, DOM.minMoveInput, DOM.signalFilter, DOM.contextFilter, DOM.sortSelect]
+        .forEach(el => el.addEventListener('input', applyFiltersAndRender));
+
+      DOM.tfButtons.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          DOM.tfButtons.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.selectedTF = btn.dataset.tf;
+          const token = state.allTokens.find(t => t.symbol === state.selectedSymbol);
+          if (token) drawChart(token, state.selectedTF);
+        });
+      });
+
+      [DOM.chkTrig, DOM.chkLevels, DOM.chkSMA, DOM.chkFibFans, DOM.chkPD, DOM.chkVM].forEach(chk => {
+        if (!chk) return;
+        chk.addEventListener('change', () => {
+          const token = state.allTokens.find(t => t.symbol === state.selectedSymbol);
+          if (token) drawChart(token, state.selectedTF);
+        });
+      });
+
+      // Expand / Fullscreen chart
+      DOM.btnExpandChart.addEventListener('click', () => {
+        const box = DOM.canvas.closest('.chart-box');
+        const isExp = box.classList.toggle('expanded');
+        DOM.btnExpandChart.innerHTML = isExp ? '&#x2715; Perkecil' : '&#x26F6; Perbesar';
+        setTimeout(() => {
+          const token = state.allTokens.find(t => t.symbol === state.selectedSymbol);
+          if (token) drawChart(token, state.selectedTF);
+        }, 50);
+      });
+
+      // ===== Zoom (scroll) & geser (drag) tampilan grafik =====
+      let lastDragTs = 0;
+      function applyChartView(show, panTo) {
+        const token = state.allTokens.find(t => t.symbol === state.selectedSymbol);
+        const tot = token?.mtf?.[state.selectedTF]?.candles?.length || 0;
+        if (show != null) {
+          if (Number(show) === 0) {
+            state.settings.chartShow = 0;                 // Auto: pas lebar grafik
+          } else {
+            const maxShow = Math.max(15, tot || 2000);
+            state.settings.chartShow = Math.max(15, Math.min(maxShow, Math.round(show)));
+          }
+          saveSettings();
+        }
+        if (panTo != null) state.chartPan = Math.max(0, Math.round(panTo));
+        if (DOM.chartShowSelect) DOM.chartShowSelect.value = String(state.settings.chartShow || 0);
+        const sel = document.getElementById('setChartShow');
+        if (sel) sel.value = String(state.settings.chartShow || 0);
+        if (token) drawChart(token, state.selectedTF);
+      }
+      if (DOM.chartShowSelect) {
+        DOM.chartShowSelect.value = String(state.settings.chartShow || 0);
+        DOM.chartShowSelect.addEventListener('change', () => {
+          const v = Number(DOM.chartShowSelect.value) || 0;
+          state.chartPan = 0;
+          applyChartView(v === 0 ? 0 : v, 0);
+        });
+      }
+      DOM.canvas.addEventListener('wheel', e => {
+        if (!chartMeta) return;
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 1.3 : 0.77;   // scroll ke bawah = zoom out
+        const next = Math.max(15, Math.min(chartMeta.total, Math.round(chartMeta.n * factor)));
+        applyChartView(next, chartMeta.total - chartMeta.endIdx);
+      }, { passive: false });
+
+      let dragState = null;
+      DOM.canvas.addEventListener('mousedown', e => {
+        if (!chartMeta || e.button !== 0) return;
+        dragState = { x: e.clientX, pan: Number(state.chartPan) || 0, moved: false, stepX: chartMeta.stepX };
+      });
+      window.addEventListener('mousemove', e => {
+        if (!dragState || !chartMeta) return;
+        const dx = e.clientX - dragState.x;
+        if (Math.abs(dx) > 3) dragState.moved = true;
+        if (!dragState.moved) return;
+        lastDragTs = Date.now();
+        const dCandles = Math.round(dx / Math.max(0.4, dragState.stepX));
+        state.chartPan = Math.max(0, Math.min(Math.max(0, chartMeta.total - chartMeta.n), dragState.pan + dCandles));
+        const token = state.allTokens.find(t => t.symbol === state.selectedSymbol);
+        if (token) drawChart(token, state.selectedTF);
+      });
+      window.addEventListener('mouseup', () => { dragState = null; });
+
+      // Dobel klik = kembali ke candle terbaru
+      DOM.canvas.addEventListener('dblclick', () => { state.chartPan = 0; applyChartView(null, 0); });
+
+      // Click anywhere on chart to place a manual SL/TP reference line
+      DOM.canvas.addEventListener('click', e => {
+        if (!chartMeta) return;
+        if (Date.now() - lastDragTs < 250) return;   // abaikan klik setelah geser
+        if (dragState && dragState.moved) return;
+        const rect = DOM.canvas.getBoundingClientRect();
+        const y = e.clientY - rect.top;
+        if (y < chartMeta.padT || y > chartMeta.padT + chartMeta.plotH) return;
+        const ratio = 1 - (y - chartMeta.padT) / chartMeta.plotH;
+        state.manualLinePrice = chartMeta.minP + ratio * (chartMeta.maxP - chartMeta.minP);
+        DOM.btnClearManual.style.display = 'inline-flex';
+        drawChart(chartMeta.token, chartMeta.tf);
+      });
+
+      DOM.btnClearManual.addEventListener('click', () => {
+        state.manualLinePrice = null;
+        DOM.btnClearManual.style.display = 'none';
+        const token = state.allTokens.find(t => t.symbol === state.selectedSymbol);
+        if (token) drawChart(token, state.selectedTF);
+      });
+
+      DOM.canvas.addEventListener('mousemove', e => {
+        if (!chartMeta) return;
+        const rect = DOM.canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left - chartMeta.padL;
+        const idx = Math.floor(x / chartMeta.stepX);
+        if (idx >= 0 && idx < chartMeta.n) {
+          drawChart(chartMeta.token, chartMeta.tf, idx);
+        }
+      });
+      DOM.canvas.addEventListener('mouseleave', () => {
+        if (chartMeta) drawChart(chartMeta.token, chartMeta.tf, -1);
+      });
+
+      window.addEventListener('resize', () => {
+        if (chartMeta) drawChart(chartMeta.token, chartMeta.tf, -1);
+      });
+
+      // Auto-scan live market data directly from OKX/Gate.io
+      runScan();
+
+      // ===== Info modal (Panduan strategi) =====
+      (function () {
+        const b = document.getElementById('btnInfo');
+        const c = document.getElementById('btnCloseInfo');
+        const m = document.getElementById('infoModal');
+        if (!b || !m) return;
+        b.addEventListener('click', () => { m.style.display = 'flex'; });
+        if (c) c.addEventListener('click', () => { m.style.display = 'none'; });
+        m.addEventListener('click', (e) => { if (e.target === m) m.style.display = 'none'; });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.style.display = 'none'; });
+      })();
+
+      // ===== Modal Pengaturan (kedalaman candle & biaya backtest) =====
+      (function () {
+        const btnOpen = document.getElementById('btnSettings');
+        const modal = document.getElementById('settingsModal');
+        const btnClose = document.getElementById('btnCloseSettings');
+        const btnApply = document.getElementById('btnSettingsApply');
+        const btnReset = document.getElementById('btnSettingsReset');
+        const selBt = document.getElementById('setBtCandles');
+        const selChart = document.getElementById('setChartCandles');
+        const selFee = document.getElementById('setBtFee');
+        const selRR = document.getElementById('setBtMinRR');
+        const selShow = document.getElementById('setChartShow');
+        if (!btnOpen || !modal) return;
+
+        const DEFAULTS = { btCandles: 300, chartCandles: 210, btFee: 0.08, btMinRR: 0.5, chartShow: 0 };
+
+        function syncControls() {
+          const s = state.settings;
+          if (selBt) selBt.value = String(s.btCandles);
+          if (selChart) selChart.value = String(s.chartCandles);
+          if (selFee) selFee.value = String(s.btFee);
+          if (selRR) selRR.value = String(s.btMinRR);
+          if (selShow) selShow.value = String(s.chartShow || 0);
+        }
+        function openModal() { syncControls(); modal.style.display = 'flex'; }
+        function closeModal() { modal.style.display = 'none'; }
+
+        function applySettings() {
+          state.settings.btCandles = Number(selBt && selBt.value) || DEFAULTS.btCandles;
+          state.settings.chartCandles = Number(selChart && selChart.value) || DEFAULTS.chartCandles;
+          state.settings.btFee = Number(selFee && selFee.value);
+          if (!isFinite(state.settings.btFee)) state.settings.btFee = DEFAULTS.btFee;
+          state.settings.btMinRR = Number(selRR && selRR.value) || DEFAULTS.btMinRR;
+          state.settings.chartShow = Number(selShow && selShow.value) || 0;
+          state.chartPan = 0;
+          saveSettings();
+          if (DOM.chartShowSelect) DOM.chartShowSelect.value = String(state.settings.chartShow);
+          closeModal();
+          setStatus('live', `Pengaturan disimpan · backtest ${state.settings.btCandles} candle · chart ${state.settings.chartCandles} candle`);
+          // Muat ulang token terpilih agar kedalaman chart / SMA langsung ikut
+          if (state.selectedSymbol) refreshSingleToken(state.selectedSymbol, true);
+          if (state.btReplay) DOM.btSub.textContent += ' · klik Jalankan Backtest untuk kedalaman baru';
+        }
+
+        btnOpen.addEventListener('click', openModal);
+        if (btnClose) btnClose.addEventListener('click', closeModal);
+        if (btnApply) btnApply.addEventListener('click', applySettings);
+        if (btnReset) btnReset.addEventListener('click', () => {
+          Object.assign(state.settings, DEFAULTS);
+          syncControls();
+          saveSettings();
+        });
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+        syncControls();
+      })();
+    })();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a71eb80d0f943dd8',t:'MTc5ODYwOTMyMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a71eb80d0f943dd8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
