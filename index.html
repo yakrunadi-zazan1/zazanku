@@ -949,6 +949,7 @@
               <span class="badge badge-blue" id="detContextBadge">—</span>
             </div>
             <p id="detNarrative" style="font-size:12px;color:var(--text-muted);margin-bottom:10px;"></p>
+            <div id="detRetest" style="font-size:12px;color:var(--text-muted);margin-bottom:10px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;"></div>
             <p id="detSignalLog" style="font-size:11px;color:var(--amber);margin-bottom:10px;"></p>
 
             <div class="levels-grid">
@@ -1224,6 +1225,7 @@
         detChange: document.getElementById('detChange'),
         detContextBadge: document.getElementById('detContextBadge'),
         detNarrative: document.getElementById('detNarrative'),
+        detRetest: document.getElementById('detRetest'),
         detSignalLog: document.getElementById('detSignalLog'),
         detEntry: document.getElementById('detEntry'),
         detSL: document.getElementById('detSL'),
@@ -1444,6 +1446,48 @@
         };
       }
 
+      // ZONA RETEST: FVG fresh (prioritas 15m > 5m > 1H), lalu OB (15m > 1H) searah sinyal.
+      // Status: MENUNGGU_RETEST (harga belum kembali ke zona), DI_ZONA (harga di dalam zona),
+      // TERLEWAT (harga menembus zona -> zona dianggap tidak valid).
+      // Entry ideal = titik tengah zona (50%). Dihitung ulang R:R dari entry ideal ke SL & TP1.
+      function buildRetestZone(signal, mtf, price, sl, tp1) {
+        const isBuy = signal === 'BUY' || signal === 'WATCH_BUY';
+        const isSell = signal === 'SELL' || signal === 'WATCH_SELL';
+        if (!isBuy && !isSell) return null;
+        const dir = isBuy ? 'BULL' : 'BEAR';
+        const fk = dir === 'BULL' ? 'freshBullFVG' : 'freshBearFVG';
+        const pick = (tfKey, kind) => {
+          const tf = mtf[tfKey];
+          if (!tf) return null;
+          if (kind === 'FVG') {
+            const list = (tf.fvgs || []).filter(f => f.type === dir && !f.mitigated);
+            if (!list.length) return null;
+            const z = list[list.length - 1];
+            return { source: 'FVG ' + tfKey, top: z.top, bottom: z.bottom };
+          }
+          if (tf.ob && tf.ob.type === dir) return { source: 'OB ' + tfKey, top: tf.ob.top, bottom: tf.ob.bottom };
+          return null;
+        };
+        const cands = [
+          pick('15m', 'FVG'), pick('5m', 'FVG'), pick('1H', 'FVG'),
+          pick('15m', 'OB'), pick('1H', 'OB')
+        ].filter(Boolean).filter(z => z.top > z.bottom);
+        if (!cands.length) return { status: 'NO_ZONE', text: 'Belum ada zona retest (FVG/OB searah) yang valid.' };
+        const z = cands[0];
+        const mid = (z.top + z.bottom) / 2;
+        let status;
+        if (isBuy) status = price > z.top ? 'MENUNGGU_RETEST' : (price >= z.bottom ? 'DI_ZONA' : 'TERLEWAT');
+        else status = price < z.bottom ? 'MENUNGGU_RETEST' : (price <= z.top ? 'DI_ZONA' : 'TERLEWAT');
+        const risk = sl != null ? Math.abs(mid - sl) : 0;
+        const rrIdeal = (risk > 0 && tp1 != null) ? Math.abs(tp1 - mid) / risk : null;
+        const texts = {
+          MENUNGGU_RETEST: `Tunggu harga kembali ke zona ${fmtPrice(z.bottom)}–${fmtPrice(z.top)}.`,
+          DI_ZONA: `Harga sedang di zona. Entry ideal di ${fmtPrice(mid)} (50% zona).`,
+          TERLEWAT: 'Harga sudah menembus zona. Setup ini tidak lagi direkomendasikan untuk entry.'
+        };
+        return { source: z.source, top: z.top, bottom: z.bottom, mid, status, rrIdeal, text: texts[status] };
+      }
+
       // SMA dari close candle terakhir
       function smaOf(candles, n) {
         if (!candles || candles.length < n) return null;
@@ -1583,12 +1627,14 @@
         const fk = dirKey === 'BULL' ? 'freshBullFVG' : 'freshBearFVG';
         const freshDir = dirKey ? (h1[fk] + m15[fk] + m5[fk]) : 0;
         const obSearah = !!dirKey && ((h4.ob && h4.ob.type === dirKey) || (h1.ob && h1.ob.type === dirKey));
+        const retest = buildRetestZone(signal, mtf, price, sl, tp1);
         const readyRules = [
           { ok: signal === 'BUY' || signal === 'SELL', text: 'BOS body close 15m + 5m searah' },
           { ok: freshDir > 0, text: 'FVG fresh searah (15m/5m/1H)' },
           { ok: context === 'PRO-TREND', text: 'Searah bias HTF (PRO-TREND)' },
           { ok: obSearah, text: 'Order Block searah di 4H/1H' },
-          { ok: tp1 != null && rr1 != null && rr1 >= 1, text: 'TP1 body tersedia dengan R:R ≥ 1' }
+          { ok: tp1 != null && rr1 != null && rr1 >= 1, text: 'TP1 body tersedia dengan R:R ≥ 1' },
+          { ok: !!retest && retest.status === 'DI_ZONA', text: 'Harga sedang di zona retest' }
         ];
         const ready = readyRules.every(r => r.ok);
 
@@ -1603,7 +1649,7 @@
 
         return {
           ...base,
-          htfBias, signal, context, score, comp, ready, readyRules,
+          htfBias, signal, context, score, comp, ready, readyRules, retest,
           entry, sl, tp1, tp2, rr, rr1, rr2,
           narrative, checklist, mtf
         };
@@ -2093,6 +2139,14 @@
 
         DOM.detContextBadge.textContent = token.context === 'PRO-TREND' ? 'PRO-TREND (Searah HTF)' : (token.context === 'PULLBACK' ? 'PULLBACK (Counter-Trend)' : 'NETRAL / RANGE');
         DOM.detNarrative.textContent = token.narrative;
+        {
+          const rz = token.retest;
+          const stLabel = { MENUNGGU_RETEST: 'MENUNGGU RETEST', DI_ZONA: 'DI ZONA RETEST', TERLEWAT: 'TERLEWAT', NO_ZONE: 'TANPA ZONA' };
+          if (!rz) DOM.detRetest.innerHTML = '<strong>Zona retest:</strong> tidak ada (belum ada sinyal BUY/SELL).';
+          else if (rz.status === 'NO_ZONE') DOM.detRetest.innerHTML = `<strong>Zona retest:</strong> ${rz.text}`;
+          else DOM.detRetest.innerHTML = `<strong>Zona retest</strong> (${rz.source}): ${fmtPrice(rz.bottom)} – ${fmtPrice(rz.top)} · <strong>${stLabel[rz.status]}</strong><br/>` +
+            `Entry ideal: <strong>${fmtPrice(rz.mid)}</strong>${rz.rrIdeal != null ? ` · R:R ke TP1 dari entry ideal: ${rz.rrIdeal.toFixed(2)}R` : ''}<br/>${rz.text}`;
+        }
         const lastLog = (token.signalLog && token.signalLog.length ? token.signalLog : getSignalLog(token.symbol)).slice(-1)[0];
         DOM.detSignalLog.textContent = lastLog
           ? `Perubahan sinyal ${new Date(lastLog.t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}: ${lastLog.from} → ${lastLog.to}. ${lastLog.reason}`
@@ -2670,6 +2724,8 @@
         const feeR = feePct();
         const trades = [];
         let cooldownUntil = 0;
+        let noFill = 0;
+        const ENTRY_EXPIRY = 288; // limit order berlaku 288 candle 5m (24 jam)
 
         for (let i = 60; i < b5.length - 1; i++) {
           if (i < cooldownUntil) continue;
@@ -2690,21 +2746,43 @@
           if (ev.signal !== 'BUY' && ev.signal !== 'SELL') continue;
           if (ev.entry == null || ev.sl == null || ev.tp1 == null) continue;
 
+          // ENTRY = limit order di entry ideal (titik tengah zona retest), BUKAN di close BOS.
+          // Order hanya terisi jika harga kembali ke zona dalam EXPIRY candle 5m.
+          // Pembatalan: SL tersentuh sebelum terisi, atau TP1 tersentuh sebelum terisi (setup terlewat).
+          // Candle yang sama memuat SL dan fill: SL dianggap lebih dulu (konservatif).
+          // Candle fill tidak dipakai untuk mengelola exit (manajemen mulai candle berikutnya).
           const isBull = ev.signal === 'BUY';
-          const entry = ev.entry, sl = ev.sl, tp1 = ev.tp1, tp2 = ev.tp2;
+          const z = ev.retest;
+          if (!z || z.mid == null) continue;
+          const entry = z.mid;
+          const sl = ev.sl, tp1 = ev.tp1, tp2 = ev.tp2;
           const risk = Math.abs(entry - sl);
           if (!(risk > 0)) continue;
+          if (isBull ? (sl >= entry || tp1 <= entry) : (sl <= entry || tp1 >= entry)) continue;
           const rr1 = Math.abs(tp1 - entry) / risk;
           const rr2 = tp2 != null ? Math.abs(tp2 - entry) / risk : null;
           const rrFinal = rr2 ?? rr1;
           if (rrFinal < minRR) continue;
+
+          let fillIdx = -1;
+          const maxJ = Math.min(b5.length - 1, i + ENTRY_EXPIRY);
+          for (let j = i + 1; j <= maxJ; j++) {
+            const c = b5[j];
+            const slHit = isBull ? c.l <= sl : c.h >= sl;
+            const fillHit = isBull ? c.l <= entry : c.h >= entry;
+            const tpHit = isBull ? c.h >= tp1 : c.l <= tp1;
+            if (slHit) break;
+            if (fillHit) { fillIdx = j; break; }
+            if (tpHit) break;
+          }
+          if (fillIdx < 0) { noFill++; continue; }
 
           // Manajemen posisi (asumsi): 50% keluar di TP1 dan 50% di TP2. Jika TP2 tidak ada, 100% di TP1.
           // Setelah TP1, SL sisa 50% tetap di level awal (tanpa break-even). SL diprioritaskan jika terkena di candle yang sama.
           const w1 = tp2 != null ? 0.5 : 1;
           const w2 = tp2 != null ? 0.5 : 0;
           let hit1 = false, rTotal = 0, outcome = 'OPEN', exitIdx = b5.length - 1;
-          for (let j = i + 1; j < b5.length; j++) {
+          for (let j = fillIdx + 1; j < b5.length; j++) {
             const c = b5[j];
             const slHit = isBull ? c.l <= sl : c.h >= sl;
             if (!hit1) {
@@ -2731,14 +2809,14 @@
           const rRes = rTotal - feeR;
           trades.push({
             num: trades.length + 1, dir: ev.signal, context: ev.context,
-            entry, sl, tp1, tp2, tp: tp2 ?? tp1, rr: rrFinal, score: ev.score, ready: ev.ready, rules: (ev.readyRules || []).map(r => r.ok), comp: ev.comp,
-            outcome, rRes, entryIdx: i, exitIdx, fee: feeR
+            entry, sl, tp1, tp2, tp: tp2 ?? tp1, rr: rrFinal, score: ev.score, ready: ev.ready, rules: (ev.readyRules || []).map(r => r.ok), retestStatus: z.status, zone: { top: z.top, bottom: z.bottom, source: z.source }, comp: ev.comp,
+            outcome, rRes, signalIdx: i, entryIdx: fillIdx, exitIdx, fee: feeR
           });
           cooldownUntil = exitIdx + 1;
         }
 
         // Simpan state replay (TF 5m = candle trigger)
-        state.btReplay = { candles: b5, trades, token, tf: '5m', cursor: b5.length };
+        state.btReplay = { candles: b5, trades, token, tf: '5m', cursor: b5.length, noFill };
         DOM.btReplayBar.style.display = 'flex';
         DOM.btSlider.min = 30;
         DOM.btSlider.max = b5.length;
@@ -2753,7 +2831,7 @@
         const proCnt = trades.filter(t => t.context === 'PRO-TREND').length;
         const pbCnt = trades.length - proCnt;
 
-        DOM.btSub.textContent = `${token.symbol.replace('-', '/')} · Trigger 5m (BOS body 15m + konfirmasi 5m) · HTF 1D/4H/1H · ${b5.length} candle 5m · PRO-TREND ${proCnt} / PULLBACK ${pbCnt} · MA21/34 ${DOM.chkMaFilter && DOM.chkMaFilter.checked ? 'ON' : 'OFF'} · SL ${slMode === 'tight' ? 'Ketat' : 'Lebar'} · fee ${feeR.toFixed(2)}R · min ${minRR.toFixed(2)}R`;
+        DOM.btSub.textContent = `${token.symbol.replace('-', '/')} · Trigger 5m (BOS body 15m + konfirmasi 5m) · HTF 1D/4H/1H · ${b5.length} candle 5m · PRO-TREND ${proCnt} / PULLBACK ${pbCnt} · MA21/34 ${DOM.chkMaFilter && DOM.chkMaFilter.checked ? 'ON' : 'OFF'} · SL ${slMode === 'tight' ? 'Ketat' : 'Lebar'} · entry limit di zona retest · tidak terisi ${noFill} · fee ${feeR.toFixed(2)}R · min ${minRR.toFixed(2)}R`;
         DOM.btTotal.textContent = trades.length;
         DOM.btWinRate.textContent = closed.length ? `${winRate}%` : '—';
         DOM.btWL.textContent = `${wins}W / ${losses}L`;
@@ -3072,5 +3150,5 @@
       })();
     })();
     </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a727d21e6f0d87e9',t:'MTc5ODcwNDc2Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a727d21e6f0d87e9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
